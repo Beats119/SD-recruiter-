@@ -6,6 +6,7 @@ import uuid
 from datetime import UTC, datetime
 
 from flask_login import UserMixin
+from sqlalchemy.orm import validates
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .extensions import db
@@ -26,6 +27,7 @@ CANDIDATE_STAGES = {
 }
 
 CANDIDATE_SOURCES = {
+    "website": "School website",
     "whatsapp": "WhatsApp",
     "referral": "Teacher / parent referral",
     "institute": "College or training institute",
@@ -92,10 +94,19 @@ class SchoolSettings(db.Model):
     )
     whatsapp_number = db.Column(db.String(32), nullable=False, default="")
     contact_email = db.Column(db.String(255), nullable=False, default="")
+    notification_email = db.Column(db.String(255), nullable=False, default="")
+    notification_whatsapp_number = db.Column(db.String(32), nullable=False, default="")
     about = db.Column(db.Text, nullable=False, default="")
     updated_at = db.Column(
         db.DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
     )
+
+    @validates("notification_whatsapp_number")
+    def normalize_notification_whatsapp(self, _key: str, value: str) -> str:
+        # Local import avoids a model <-> messaging service import cycle.
+        from .services.whatsapp import normalize_phone
+
+        return normalize_phone(value, allow_blank=True)
 
 
 class Vacancy(db.Model):
@@ -128,7 +139,7 @@ class Vacancy(db.Model):
 
 
 class Candidate(db.Model):
-    """A teacher contact manually added by staff after a conversation."""
+    """A teacher's application, whether submitted online or added by staff."""
 
     __tablename__ = "candidates"
 
@@ -136,6 +147,7 @@ class Candidate(db.Model):
     public_id = db.Column(
         db.String(36), nullable=False, unique=True, index=True, default=new_public_id
     )
+    dedupe_key = db.Column(db.String(64), nullable=True, unique=True, index=True)
     vacancy_id = db.Column(db.Integer, db.ForeignKey("vacancies.id"), nullable=True)
     name = db.Column(db.String(160), nullable=False)
     phone = db.Column(db.String(32), nullable=False)
@@ -145,6 +157,7 @@ class Candidate(db.Model):
     source = db.Column(db.String(32), nullable=False, default="whatsapp")
     stage = db.Column(db.String(32), nullable=False, default="new", index=True)
     contact_consent = db.Column(db.Boolean, nullable=False, default=True)
+    message = db.Column(db.Text, nullable=False, default="")
     notes = db.Column(db.Text, nullable=False, default="")
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
     updated_at = db.Column(
@@ -152,11 +165,23 @@ class Candidate(db.Model):
     )
 
     vacancy = db.relationship("Vacancy", back_populates="candidates")
+
+    @property
+    def reference(self) -> str:
+        return f"SDP-{self.public_id[:8].upper()}"
+
     demos = db.relationship(
         "Demo",
         back_populates="candidate",
         cascade="all, delete-orphan",
         order_by="Demo.scheduled_for.desc()",
+        lazy="selectin",
+    )
+    notifications = db.relationship(
+        "Notification",
+        back_populates="candidate",
+        cascade="all, delete-orphan",
+        order_by="Notification.created_at.desc()",
         lazy="selectin",
     )
 
@@ -182,3 +207,36 @@ class Demo(db.Model):
     )
 
     candidate = db.relationship("Candidate", back_populates="demos")
+
+
+class Notification(db.Model):
+    """A transactional outbox message for email or WhatsApp delivery."""
+
+    __tablename__ = "notifications"
+
+    id = db.Column(db.Integer, primary_key=True)
+    candidate_id = db.Column(
+        db.Integer, db.ForeignKey("candidates.id"), nullable=False, index=True
+    )
+    channel = db.Column(db.String(24), nullable=False, index=True)
+    recipient = db.Column(db.String(255), nullable=False)
+    subject = db.Column(db.String(255), nullable=False, default="")
+    body = db.Column(db.Text, nullable=False, default="")
+    payload = db.Column(db.JSON, nullable=False, default=dict)
+    status = db.Column(db.String(24), nullable=False, default="pending", index=True)
+    idempotency_key = db.Column(
+        db.String(160), nullable=False, unique=True, index=True
+    )
+    attempts = db.Column(db.Integer, nullable=False, default=0)
+    last_error = db.Column(db.Text, nullable=False, default="")
+    provider_message_id = db.Column(db.String(255), nullable=False, default="")
+    next_attempt_at = db.Column(
+        db.DateTime(timezone=True), nullable=False, default=utc_now, index=True
+    )
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at = db.Column(
+        db.DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now
+    )
+    sent_at = db.Column(db.DateTime(timezone=True), nullable=True)
+
+    candidate = db.relationship("Candidate", back_populates="notifications")

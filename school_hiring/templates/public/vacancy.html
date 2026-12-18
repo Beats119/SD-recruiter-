@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import whatsapp_link, vacancy_badge with context %}
 {% block title %}{{ vacancy.subject }} teacher vacancy{% endblock %}
-{% block body_class %}{% if apply_url %}has-mobile-bar{% endif %}{% endblock %}
+{% block body_class %}has-mobile-bar{% endblock %}
 
 {% block content %}
 <section class="section vacancy-page">
@@ -35,16 +35,18 @@
 
       <aside class="panel apply-panel">
         <p class="eyebrow">Interested?</p>
-        <h2>Apply on WhatsApp</h2>
-        <p>WhatsApp par apply karein. The app will open a prepared message. Add your details, review it, and press send.</p>
-        {{ whatsapp_link(apply_url, 'Open WhatsApp application') }}
-        {% if not apply_url %}<p class="notice">The school has not configured its WhatsApp number yet. Please check back soon.</p>{% endif %}
+        <h2>Apply for this position</h2>
+        <p>Fill the short form and receive an application reference. यह फॉर्म भरें और application reference प्राप्त करें।</p>
+        <a class="button button-primary button-full" href="{{ url_for('public.apply', public_id=vacancy.public_id) }}">Fill application form <span aria-hidden="true">→</span></a>
+        <div class="apply-divider"><span>or</span></div>
+        {{ whatsapp_link(apply_url, 'Ask on WhatsApp') }}
+        {% if not apply_url %}<p class="notice">WhatsApp is not configured yet, but you can still submit the application form.</p>{% endif %}
         <details class="message-details">
-          <summary>Review or copy the message</summary>
+          <summary>Review the WhatsApp message</summary>
           <pre id="application-message">{{ whatsapp_message }}</pre>
           <button class="button button-secondary button-full" type="button" data-copy-target="#application-message" data-copied-label="Copied">Copy message</button>
         </details>
-        <p class="small-print">Opening WhatsApp does not send anything automatically. Your application reaches the school only when you press send in WhatsApp.</p>
+        <p class="small-print">The form saves your application directly. WhatsApp opens separately and sends only when you press Send.</p>
       </aside>
     </div>
 
@@ -54,10 +56,11 @@
     </div>
   </div>
 </section>
-{% if apply_url %}
 <div class="mobile-apply-bar no-print">
   <div><strong>{{ vacancy.subject }}</strong><small>{{ vacancy.classes }}</small></div>
-  <a class="button button-whatsapp" href="{{ apply_url }}" target="_blank" rel="noopener noreferrer">Apply on WhatsApp</a>
+  <div class="mobile-apply-actions">
+    {% if apply_url %}<a class="button button-whatsapp" href="{{ apply_url }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>{% endif %}
+    <a class="button button-primary" href="{{ url_for('public.apply', public_id=vacancy.public_id) }}">Apply now</a>
+  </div>
 </div>
-{% endif %}
 {% endblock %}

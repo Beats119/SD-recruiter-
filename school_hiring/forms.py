@@ -69,6 +69,40 @@ class VacancyForm(FlaskForm):
     )
 
 
+class ApplicationForm(FlaskForm):
+    """Public teacher application; the vacancy comes from the URL."""
+
+    name = StringField("Full name", validators=[DataRequired(), Length(max=160)])
+    phone = StringField(
+        "WhatsApp phone number", validators=[DataRequired(), Length(max=40)]
+    )
+    email = EmailField(
+        "Email address (optional)",
+        validators=[Optional(), Email(), Length(max=255)],
+    )
+    qualification = StringField(
+        "Teaching qualification", validators=[DataRequired(), Length(max=255)]
+    )
+    experience = StringField(
+        "Teaching experience", validators=[Optional(), Length(max=255)]
+    )
+    message = TextAreaField(
+        "Message or demo availability", validators=[Optional(), Length(max=2000)]
+    )
+    contact_consent = BooleanField(
+        "I agree that SD Public School may contact me about this application.",
+        validators=[InputRequired()],
+    )
+    # Honeypot: people never see or complete this field; bots often do.
+    website = StringField("Website", validators=[Optional(), Length(max=0)])
+
+    def validate_phone(self, field: StringField) -> None:
+        try:
+            normalize_phone(field.data)
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
+
+
 class CandidateForm(FlaskForm):
     vacancy = SelectField("Vacancy", validators=[Optional()])
     name = StringField("Teacher's full name", validators=[DataRequired(), Length(max=160)])
@@ -152,11 +186,25 @@ class SettingsForm(FlaskForm):
         "Public contact email (optional)",
         validators=[Optional(), Email(), Length(max=255)],
     )
+    notification_email = EmailField(
+        "Application alert email (private)",
+        validators=[Optional(), Email(), Length(max=255)],
+    )
+    notification_whatsapp_number = StringField(
+        "WhatsApp alert number (private)",
+        validators=[Optional(), Length(max=40)],
+    )
     about = TextAreaField(
         "Short introduction", validators=[Optional(), Length(max=2000)]
     )
 
     def validate_whatsapp_number(self, field: StringField) -> None:
+        try:
+            normalize_phone(field.data, allow_blank=True)
+        except ValueError as exc:
+            raise ValidationError(str(exc)) from exc
+
+    def validate_notification_whatsapp_number(self, field: StringField) -> None:
         try:
             normalize_phone(field.data, allow_blank=True)
         except ValueError as exc:

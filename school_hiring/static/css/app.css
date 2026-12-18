@@ -333,6 +333,10 @@ textarea.input { min-height: 118px; resize: vertical; }
 .demo-status-scheduled { background: #fff3d9; color: #80550d; }
 .demo-status-completed { background: #dff2e5; color: #1f6a3d; }
 .demo-status-no_show, .demo-status-cancelled { background: #f1efed; color: #6c625c; }
+.notification-sent { background: #dff2e5; color: #1f6a3d; }
+.notification-pending { background: #fff3d9; color: #80550d; }
+.notification-failed { background: var(--red-bg); color: var(--red); }
+.notification-row { grid-template-columns: auto minmax(0, 1fr); }
 .feedback-block, .notes-block { background: var(--green-50); border-radius: 9px; padding: 13px; margin: 12px 0; font-size: 0.86rem; }
 .feedback-block p { margin: 5px 0 0; }
 .outcome-form { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
@@ -344,6 +348,35 @@ textarea.input { min-height: 118px; resize: vertical; }
 .site-footer { border-top: 1px solid var(--line); background: var(--white); padding: 24px 0; color: var(--muted); font-size: 0.78rem; }
 .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
 .error-state h1 { font-size: 1.8rem; }
+
+/* Direct teacher application and confirmation */
+.application-section { background: linear-gradient(180deg, var(--green-50), var(--cream) 420px); }
+.application-container { max-width: 1100px; }
+.application-heading { max-width: 780px; margin-bottom: 26px; }
+.application-heading h1 { font-size: clamp(2.1rem, 4vw, 3.4rem); }
+.application-heading > p:last-child { color: var(--muted); }
+.application-steps { display: flex; gap: 10px; margin-bottom: 24px; }
+.application-steps span { display: flex; align-items: center; gap: 8px; flex: 1; background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 12px 15px; color: var(--muted); font-size: 0.8rem; font-weight: 700; }
+.application-steps strong { display: grid; place-items: center; width: 26px; height: 26px; flex: 0 0 26px; border-radius: 50%; background: #edf0ee; color: var(--muted); }
+.application-steps .active { border-color: #9fc4b2; color: var(--green-900); background: var(--green-100); }
+.application-steps .active strong { background: var(--green-900); color: var(--white); }
+.application-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.72fr); gap: 24px; align-items: start; }
+.application-form { max-width: none; }
+.button-large { min-height: 52px; font-size: 1rem; }
+.honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.vacancy-summary { border-top: 4px solid var(--green-700); }
+.apply-divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 0.75rem; margin: 12px 0; }
+.apply-divider::before, .apply-divider::after { content: ""; height: 1px; background: var(--line); flex: 1; }
+.confirmation-container { max-width: 800px; }
+.confirmation-card { padding: 42px; text-align: center; }
+.confirmation-icon { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 20px; border-radius: 50%; background: var(--green-100); color: var(--green-800); font-size: 2rem; font-weight: 800; }
+.reference-box { display: grid; gap: 5px; margin: 26px 0; padding: 22px; border: 1px dashed #8fb39f; border-radius: 14px; background: var(--green-50); }
+.reference-box span, .reference-box small { color: var(--muted); font-size: 0.8rem; }
+.reference-box strong { color: var(--green-900); font-size: 1.8rem; letter-spacing: 0.08em; }
+.confirmation-next { text-align: left; background: var(--cream); border-radius: 12px; padding: 20px 24px; }
+.confirmation-next li { margin: 8px 0; }
+.confirmation-actions { justify-content: center; margin-top: 24px; }
+.mobile-apply-actions { display: flex; gap: 8px; flex-shrink: 0; }
 
 @media (max-width: 1050px) {
   .header-inner { align-items: flex-start; padding-block: 15px; flex-direction: column; gap: 8px; }
@@ -431,6 +464,20 @@ textarea.input { min-height: 118px; resize: vertical; }
   .mobile-apply-bar strong, .mobile-apply-bar small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .mobile-apply-bar small { color: var(--muted); }
   .mobile-apply-bar .button { flex-shrink: 0; padding-inline: 13px; font-size: 0.8rem; }
+}
+
+@media (max-width: 800px) {
+  .application-layout { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .application-steps { gap: 6px; }
+  .application-steps span { flex-direction: column; text-align: center; padding: 10px 5px; font-size: 0.68rem; }
+  .confirmation-card { padding: 26px 20px; }
+  .reference-box strong { font-size: 1.35rem; }
+  .confirmation-actions { flex-direction: column; }
+  .confirmation-actions .button { width: 100%; }
+  .mobile-apply-actions .button { padding-inline: 11px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

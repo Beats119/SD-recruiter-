@@ -1,35 +1,26 @@
-# SD Public School — WhatsApp-first teacher hiring
+# SD Public School — teacher recruitment
 
-A mobile-friendly recruitment website for **SD Public School, Nakahara, Mirzapur**. It gives teachers a clear vacancy page and a prepared WhatsApp application, while giving authorized school staff a private register for vacancies, candidates, demos, feedback, and hiring decisions.
+A mobile-friendly, bilingual teacher-recruitment application for **SD Public School, Nakahara, Mirzapur**. Teachers can discover vacancies and submit a direct application from a low-cost phone. Authorized school staff privately manage shortlisting, demos, feedback, and hiring decisions.
 
-The application is a modular Flask monolith with SQLAlchemy. SQLite is the default; PostgreSQL can be used by changing `DATABASE_URL`.
+The application is a modular Flask monolith with SQLAlchemy. SQLite is the local/test default; PostgreSQL is supported through `DATABASE_URL`.
 
-## What the current release does
+## Current release
 
-- Public, mobile-friendly vacancy pages in English and Hindi.
-- Prepared `wa.me` links so a teacher reviews and sends the WhatsApp message themselves.
-- Printable vacancy posters, QR codes, and ready-to-forward bilingual messages.
-- Private staff login with hashed passwords, CSRF protection, login rate limiting, and secure session cookies.
-- Vacancy publishing, editing, and Open / Filled / Closed status.
-- Private teacher register with contact permission, source tracking, search, and filters.
-- Hiring stages: New → Under review → Demo invited → Demo completed → Selected / Not selected.
-- Demo scheduling in school time, outcome tracking, feedback, and private timestamped notes.
-- Permanent teacher-record deletion for privacy/retention requests.
-- SQLite backup command, health check, Docker deployment, and 45 automated tests.
+- English/Hindi public vacancy pages, direct application form, printable posters, QR codes, and ready-to-forward messages.
+- Database-backed applications with consent, normalized contact details, an `SDP-…` reference, confirmation page, and repeat-submission protection.
+- Private staff login and vacancy/candidate/demo/feedback/hiring workflows.
+- A transactional notification outbox for school email and/or official WhatsApp Cloud API alerts. Provider failure does not roll back or lose the application.
+- Private recipient settings, candidate delivery history, a notification center, and manual retry of failed alerts.
+- Manual `wa.me` sharing/contact remains available as a fallback. Manual actions are **not** tracked delivery.
+- Database migrations, health check, SQLite backup command, Docker deployment scaffolding, and automated tests.
 
-## What it deliberately does not do yet
+### Delivery status—important
 
-- It does **not** read incoming WhatsApp messages or automatically add teachers.
-- It does **not** automatically send WhatsApp messages, reminders, or email.
-- It does **not** claim WhatsApp delivery/read status. Staff must review and press send in WhatsApp.
-- It does **not** accept CV uploads yet.
-- It does **not** automatically attract teachers. The school must share the link/poster through local groups, colleges, institutes, parents, and teacher contacts.
+SMTP and WhatsApp Cloud API adapters, bounded retries, backoff, provider message IDs, and error reporting are implemented and fake-tested. **No real provider delivery has been configured or verified yet.** Real delivery requires provider accounts, sender/recipient setup, WhatsApp business/template approval and consent, and secure credentials.
 
-These are separate later integrations, not hidden features of this release.
+Provider acceptance means the provider accepted a message; it does not prove delivery or that anyone read it. The application does not claim WhatsApp read receipts or read incoming replies.
 
-## Quick start for a developer
-
-### 1. Install and configure
+## Developer quick start
 
 Python 3.11 or newer is recommended.
 
@@ -40,126 +31,166 @@ pip install -r requirements-dev.txt
 cp .env.example .env               # Windows: copy .env.example .env
 ```
 
-Edit `.env` locally. Replace `SECRET_KEY` with a long random value. A generator is:
+Edit `.env` locally and replace `SECRET_KEY` with a long random value:
 
 ```bash
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-Do not send the real secret or any staff password in chat, and never commit `.env`.
+Never commit `.env` or send real secrets/passwords in chat. Real environment variables take precedence over `.env`.
 
-### 2. Initialize and create the first staff login
+Initialize the database and create the first staff account:
 
 ```bash
 flask --app school_hiring init-db
 flask --app school_hiring create-admin
 ```
 
-The second command prompts for name, email, and a password with hidden input. Use at least 12 characters. The password is stored only as a secure hash.
+`create-admin` prompts for hidden password input and requires 12–256 characters. Passwords are stored only as hashes.
 
-### 3. Run locally
+Run the website:
 
 ```bash
 python run.py
 ```
 
-Open `http://localhost:5000` on the developer's machine. The public page starts with no vacancies and no real WhatsApp number. Sign in at `/staff/login`, open **Settings**, and enter the school's real WhatsApp number with country code.
+Open `http://localhost:5000` on the developer's machine and sign in at `/staff/login`. In **Settings**, enter the real school identity, public contact details, and private school notification recipients. Add real vacancies before sharing links.
 
-For an Arena/live-preview server, bind to `0.0.0.0` (already done by `run.py`) and use the provided preview URL rather than putting `localhost` in browser code.
+For a live preview, the server binds to `0.0.0.0`; use the provided preview URL rather than embedding `localhost` in browser code.
 
-## Daily workflow for the school
+## School workflow
 
-1. **Add a vacancy:** Staff dashboard → Vacancies → Add vacancy. Enter subject, classes, positions, qualification, experience, optional salary, description, and Open status.
-2. **Share it:** Open the vacancy → Share → copy the public link, open the printable poster/QR code, or share the prepared Hindi + English message. Circulate it in relevant local WhatsApp/Facebook groups, nearby colleges and teacher-training institutes, and through parents and teachers.
-3. **Receive interest:** A teacher opens the vacancy, taps WhatsApp, fills in their details, reviews the message, and presses send in WhatsApp.
-4. **Create the private record:** Staff manually add the teacher from that conversation. Record contact permission and where they heard about the vacancy.
-5. **Review and shortlist:** Update the hiring stage and add factual private notes.
-6. **Arrange a demo:** Schedule the date/time on the teacher's profile. The stage becomes **Demo invited**. Use the WhatsApp button to review and send the details; scheduling alone does not notify the teacher.
-7. **Record the result:** Save demo feedback and an outcome. The candidate stage updates consistently.
-8. **Close the position:** Mark the vacancy Filled or Closed when appropriate. This removes its public page, poster, and QR destination.
+1. **Add a vacancy:** Staff dashboard → Vacancies → Add vacancy. Enter subject, classes, positions, requirements, optional salary, description, and Open status.
+2. **Share it:** Copy the public link, print/share the poster and QR code, or use the prepared bilingual message. Circulate through relevant local groups, colleges, institutes, parents, and teacher contacts.
+3. **Teacher applies:** The teacher completes the direct form and gives contact consent. The application is saved and a reference/confirmation is shown. Repeating the same normalized application returns the existing reference rather than creating another record.
+4. **School receives alerts:** If configured, queued email/WhatsApp alerts are dispatched by the worker. Otherwise, staff use the notification history and manual WhatsApp contact as fallback.
+5. **Review and shortlist:** Check the private candidate register, update hiring stages, and add factual private notes.
+6. **Arrange and record a demo:** Schedule in school time; save feedback and outcome afterward. Scheduling alone does not notify the teacher.
+7. **Close the position:** Mark the vacancy Filled or Closed when appropriate. Closed vacancies reject new submissions.
 
-See [`docs/SCHOOL_OWNER_GUIDE.md`](docs/SCHOOL_OWNER_GUIDE.md) for the non-technical checklist and exactly what information to provide.
+See [`docs/SCHOOL_OWNER_GUIDE.md`](docs/SCHOOL_OWNER_GUIDE.md) for the non-technical checklist.
 
-## Architecture
+## Notifications
 
-```text
-Teacher's phone                         School staff's phone/computer
-   |                                             |
-   v                                             v
-Public vacancy/poster  ---------------->  Private staff dashboard
-   |                                             |
-   +---- reviewed wa.me link                     +--> Vacancy service/routes
-         (no automatic send)                     +--> Candidate workflow service
-                                                   +--> Demo workflow service
-                              |                    |
-                              +--------->  SQLAlchemy database
-                                           - staff accounts
-                                           - school settings
-                                           - vacancies
-                                           - candidates
-                                           - demos
+### Recipients
+
+Set either or both private recipients in **Staff → Settings**:
+
+- `SCHOOL_NOTIFICATION_EMAIL` / settings email for SMTP school alerts.
+- `SCHOOL_NOTIFICATION_WHATSAPP_NUMBER` / settings WhatsApp number for Cloud API school alerts.
+
+These are school recipients, not public contact details. Candidate contact consent permits recruitment communication; it does not by itself satisfy every provider's marketing/template rules.
+
+### Email adapter
+
+Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_TLS` or `SMTP_USE_SSL`, and `SMTP_FROM_EMAIL`/`SMTP_FROM_NAME`. Use an app-specific password or provider secret, never a committed password. Verify the sender with the provider and test using the school's actual recipient.
+
+### Official WhatsApp Cloud API adapter
+
+Set `WHATSAPP_API_URL` to the full Graph API messages URL for your chosen API version and phone number ID, plus `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_TEMPLATE_NAME`, and optionally `WHATSAPP_TEMPLATE_LANGUAGE`. The adapter sends an approved template with teacher name, position, candidate reference, and private staff review URL parameters. The school must complete Meta business verification, configure the phone number, approve the template, follow opt-in/template rules, and confirm current pricing. Do not put the access token in Git or chat.
+
+### Worker
+
+The website saves an application and its outbox rows in one transaction. A separate worker only delivers due rows:
+
+```bash
+# One batch
+flask --app school_hiring process-notifications --limit 20
+
+# Continuous worker; Ctrl+C stops cleanly
+flask --app school_hiring run-notification-worker
+
+# Override poll seconds or process one batch and exit
+flask --app school_hiring run-notification-worker --poll-interval 30
+flask --app school_hiring run-notification-worker --once
 ```
 
-HTTP routes handle requests and validation. Business operations such as stage changes, demo scheduling, outcomes, phone normalization, and message construction live in `school_hiring/services/`. Models are in `school_hiring/models.py`. Demo times are stored as UTC and displayed/sent in `SCHOOL_TIMEZONE` (default `Asia/Kolkata`).
+`NOTIFICATION_POLL_INTERVAL` sets the default interval. Run only one dispatcher per installation unless the storage/concurrency design is extended with claim locking.
 
-More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Each row allows five attempts with bounded exponential backoff. The fifth failure is marked `failed`; staff can inspect the visible error and retry it from the notification center. Each notification commits independently so one provider failure does not block unrelated alerts. Outbox idempotency keys prevent duplicate enqueueing for the same application/channel.
 
 ## Configuration
 
 | Variable | Purpose | Important note |
 |---|---|---|
 | `SECRET_KEY` | Signs sessions and CSRF tokens | Required; at least 32 random characters in production |
-| `DATABASE_URL` | Database location | Default `sqlite:///school_hiring.db`; stored under Flask's instance folder |
-| `SCHOOL_WHATSAPP_NUMBER` | Optional initial school number | Can instead be entered in staff Settings; include country code |
+| `DATABASE_URL` | Database location | Default SQLite under Flask's instance folder |
+| `APP_ENV` | `development`, `testing`, or `production` | Production validates secrets and enables stricter framing |
+| `AUTO_CREATE_DB` | Use model `create_all()` during setup | Defaults to true outside production and false in production; use false + migrations for deployable/existing databases |
+| `SCHOOL_WHATSAPP_NUMBER` | Initial public school contact number | Can instead be entered in Settings; include country code |
+| `SCHOOL_NOTIFICATION_EMAIL` | Initial private email-alert recipient | Override in private Settings |
+| `SCHOOL_NOTIFICATION_WHATSAPP_NUMBER` | Initial private WhatsApp-alert recipient | Override in private Settings |
 | `SCHOOL_TIMEZONE` | Demo display/scheduling timezone | Default `Asia/Kolkata` |
-| `SESSION_COOKIE_SECURE` | HTTPS-only session cookie | Set `true` behind HTTPS; local plain HTTP needs `false` |
+| `NOTIFICATION_POLL_INTERVAL` | Worker default poll seconds | Default `30` |
+| `SESSION_COOKIE_SECURE` | HTTPS-only session cookie | `true` on public HTTPS; local HTTP needs `false` |
 | `TRUST_PROXY_HEADERS` | Trust one reverse proxy | Enable only behind exactly one trusted proxy |
-| `RATELIMIT_STORAGE_URI` | Login rate-limit storage | `memory://` suits one process; use shared Redis for multiple workers/replicas |
-| `AUTO_CREATE_DB` | Create missing tables at startup | Default true for this initial release; see upgrade caution below |
+| `RATELIMIT_STORAGE_URI` | Login rate-limit storage | Use shared Redis storage for multiple processes/replicas |
 | `PORT` | Local/container port | Default `5000` |
 
-For PostgreSQL, use a URL such as `postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME`. Keep the real URL in the hosting provider's secret settings, not in Git.
+Provider variables are listed in `.env.example`. PostgreSQL example:
+
+```text
+postgresql+psycopg://USER:PASSWORD@HOST:5432/DBNAME
+```
+
+Keep the real URL in hosting secret settings.
+
+## Database setup and upgrades
+
+For a new production database:
+
+```dotenv
+AUTO_CREATE_DB=false
+```
+
+```bash
+flask --app school_hiring db upgrade
+flask --app school_hiring init-db   # runs migrations and ensures default settings
+```
+
+`AUTO_CREATE_DB=true` calls `create_all()` for local/test convenience; it does not alter existing tables and does not maintain `alembic_version`. Do not use it as an upgrade mechanism.
+
+The migration chain starts with `0001_legacy_baseline` (the original committed prototype) and continues with `0002_application_outbox` (direct applications, dedupe keys, recipient settings, and notifications). Fresh databases run both. Metadata-comparison tests verify that the migrated schema matches the models.
+
+**Existing databases need explicit adoption; do not stamp an unknown schema.** For a database verified to match commit `1cf344d` exactly, stop writers, make a protected backup, then run:
+
+```bash
+flask --app school_hiring db stamp 0001_legacy_baseline
+flask --app school_hiring db upgrade
+flask --app school_hiring init-db
+```
+
+The upgrade preflights legacy website-application keys before DDL and backfills deterministic keys only for `source='website'` rows with a vacancy. Manual staff contacts keep a null key, matching current behavior. Normalized duplicate website rows or invalid legacy phone values stop the upgrade for manual review; the migration does not delete or merge personal records. Other historical schemas need a separately reviewed delta migration. See `docs/ARCHITECTURE.md`.
 
 ## Docker deployment
 
-Docker Compose includes one web process and a persistent named volume for SQLite.
+Compose defines web and notification-worker services sharing a persistent SQLite volume:
 
 ```bash
 cp .env.example .env
-# Edit .env: set a long random SECRET_KEY.
+# Set a long random SECRET_KEY and AUTO_CREATE_DB=false for a managed schema.
 docker compose up -d --build
+docker compose exec web flask --app school_hiring init-db
 docker compose exec web flask --app school_hiring create-admin
 ```
 
-Open port `5000`, or set `HOST_PORT` in `.env` to choose a different host port. Compose intentionally keeps the container port at `5000`.
+The web container runs `init-db` before Gunicorn; with `AUTO_CREATE_DB=false`, this applies migrations and ensures default settings. The worker waits for the web health check before starting. For an existing database, back up and complete the reviewed migration/backfill procedure before starting the new containers.
 
-For a local plain-HTTP test, `SESSION_COOKIE_SECURE=false` is acceptable. For a public deployment, put the app behind HTTPS and set:
+Open port `5000`, or set `HOST_PORT`. For public HTTPS use `SESSION_COOKIE_SECURE=true`, `TRUST_PROXY_HEADERS=true` only with one trusted proxy, and `APP_ENV=production`.
 
-```dotenv
-SESSION_COOKIE_SECURE=true
-TRUST_PROXY_HEADERS=true
-APP_ENV=production
-```
+Docker is not installed in the current development sandbox, so Compose/container startup has **not** been runtime-verified here.
 
-Only enable `TRUST_PROXY_HEADERS` when there is exactly one trusted reverse proxy. Use the hosting platform's persistent volume and backup facilities. Do not use an ephemeral filesystem for the database.
+For multiple web replicas or workers, use PostgreSQL, shared rate-limit storage, and a deliberate outbox claiming design; the current small-school setup is one web process plus one notification worker.
 
 ## Backup and restore
 
-Local SQLite backup (the output file must not already exist):
-
 ```bash
 flask --app school_hiring backup-db --output backups/school-backup.db
-```
-
-Docker SQLite backup inside the persistent volume:
-
-```bash
+# Docker SQLite:
 docker compose exec web flask --app school_hiring backup-db --output /data/school-backup.db
 ```
 
-Copy that backup to protected external storage using `docker compose cp` or the volume provider's tools. Backups contain personal teacher data and must be encrypted/access-controlled like the live database. Test restores periodically. To restore SQLite, stop the app, replace the active database with a verified backup using the volume/provider's file tools, and restart. For PostgreSQL, use `pg_dump` and the provider's restore process instead of the SQLite command.
-
-**Upgrade caution:** this initial release uses `SQLAlchemy.create_all()` to create missing tables; it does not alter existing tables. Back up before upgrades. Add Alembic/Flask-Migrate migrations before changing models on a live database.
+The output must not already exist. Copy backups to protected external storage; they contain personal teacher data. Test restores periodically. Stop the app before replacing a SQLite database with a verified backup. For PostgreSQL use `pg_dump` and the provider's restore process.
 
 ## Tests and quality checks
 
@@ -167,27 +198,27 @@ Copy that backup to protected external storage using `docker compose cp` or the 
 pip install -r requirements-dev.txt
 pytest -q
 ruff check .
-python -m compileall -q school_hiring tests run.py wsgi.py
+python -m compileall -q school_hiring tests migrations run.py wsgi.py
 ```
 
-The suite covers public/private visibility, valid and invalid login, real CSRF tokens, external-redirect rejection, vacancy publishing/closing, contact normalization and consent, candidate filtering, demo timezone conversion, stage/outcome workflows, deletion, settings, QR/poster generation, password hashing, and SQLite backups.
+Tests cover public/private visibility, authentication and CSRF, vacancy/application workflows, normalized duplicate detection and database uniqueness, a forced two-thread SQLite submission race, consent/privacy, demos, recipient settings, atomic outbox enqueueing and rollback, fake SMTP/WhatsApp adapters, retries, notification management/CLI, backups, security headers, dotenv loading, production defaults, fresh/legacy migrations, deterministic backfill, and duplicate-collision refusal.
 
 ## Production and privacy checklist
 
-- Keep the source repository private, especially if school-specific content is added.
 - Use HTTPS, secure cookies, a persistent database, protected backups, and individual staff accounts.
-- Never commit `.env`, `instance/`, SQLite files, backups, candidate exports, or credentials.
-- Use shared rate-limit storage if running multiple processes or replicas.
+- Never commit `.env`, `instance/`, databases, backups, exports, access tokens, or provider passwords.
+- Use shared rate-limit storage for multiple processes/replicas.
 - Collect only necessary information and record contact permission. Keep notes factual and relevant.
-- Sign out on shared devices. Candidate pages are marked `Cache-Control: no-store`.
-- The app sets CSP, referrer, MIME-sniffing, and permissions-policy headers. Production also denies iframe embedding; non-production live previews allow it.
+- Candidate pages are private and `Cache-Control: no-store`.
+- The app sets CSP, referrer, MIME-sniffing, and permissions-policy headers. Production denies iframe embedding; non-production previews may allow it.
 - Health checks verify database connectivity without exposing connection details.
+- Review provider opt-in/template rules and data-processing terms before enabling real delivery.
 
-## Later phases
+## Deliberate later work
 
-1. **Official WhatsApp automation:** Meta business setup, an approved provider or direct Cloud API, teacher opt-in, approved templates where required, retry/outbox handling, delivery webhooks, and current pricing review.
-2. **Email:** a transactional provider, verified sender/domain, templates, bounce handling, and credentials in secret storage.
-3. **CVs:** private object storage, malware/file-type checks, size limits, restricted download routes, retention/deletion, and backups.
-4. **Scale/upgrades:** Alembic migrations, shared rate-limit storage, audit logs, reporting, and additional staff roles.
+1. Provider delivery/read webhooks if genuinely required, with authenticity verification and reconciliation.
+2. Candidate acknowledgement/reminder templates and additional staff roles/audit events.
+3. CV uploads in private object storage with malware/file checks, restricted downloads, retention, and backups.
+4. Multi-dispatcher outbox claim locking and reporting/analytics if scale requires them.
 
-Do not put WhatsApp passwords, Meta tokens, email credentials, or staff passwords in source code or chat.
+The application does not automatically attract teachers; the school must share its vacancy links and posters.

@@ -3,25 +3,35 @@
 from __future__ import annotations
 
 import sqlite3
+import time
 from pathlib import Path
 
 import click
 from email_validator import EmailNotValidError, validate_email
 from flask import current_app
 from flask.cli import with_appcontext
+from flask_migrate import upgrade
 
 from .extensions import db
 from .models import StaffUser
+from .services import notifications as notification_service
 from .services.school import get_settings
+
+
+def ensure_schema() -> None:
+    if current_app.config.get("AUTO_CREATE_DB", True):
+        db.create_all()
+    else:
+        upgrade(directory=current_app.config["MIGRATIONS_DIR"])
 
 
 def register_commands(app) -> None:
     @app.cli.command("init-db")
     @with_appcontext
     def init_db() -> None:
-        """Create missing tables and the default school settings row."""
+        """Create or migrate tables and the default school settings row."""
 
-        db.create_all()
+        ensure_schema()
         get_settings()
         click.echo("Database initialized. No demo vacancies or teacher data were added.")
 
@@ -32,7 +42,7 @@ def register_commands(app) -> None:
     def create_admin(name: str, email: str) -> None:
         """Create a staff login; the password is prompted without echoing."""
 
-        db.create_all()
+        ensure_schema()
         name = name.strip()
         if not name:
             raise click.ClickException("Staff name cannot be blank.")
@@ -56,6 +66,40 @@ def register_commands(app) -> None:
         db.session.add(user)
         db.session.commit()
         click.echo(f"Staff account created for {email}. The password was not saved in plain text.")
+
+    def dispatch_and_report(limit: int) -> None:
+        summary = notification_service.dispatch_pending(limit=limit)
+        click.echo(f"Sent: {summary['sent']}, failed: {summary['failed']}")
+
+    @app.cli.command("process-notifications")
+    @click.option("--limit", default=20, type=click.IntRange(1, 100))
+    @with_appcontext
+    def process_notifications(limit: int) -> None:
+        """Deliver one batch of due notification rows."""
+
+        dispatch_and_report(limit)
+
+    @app.cli.command("run-notification-worker")
+    @click.option(
+        "--poll-interval",
+        default=lambda: current_app.config["NOTIFICATION_POLL_INTERVAL"],
+        type=click.IntRange(1, 3600),
+    )
+    @click.option("--once", is_flag=True, help="Process one batch and exit.")
+    @with_appcontext
+    def run_notification_worker(poll_interval: int, once: bool) -> None:
+        """Run the outbox worker; use one worker process per installation."""
+
+        if once:
+            dispatch_and_report(20)
+            return
+        click.echo(f"Notification worker started (poll interval: {poll_interval}s).")
+        try:
+            while True:
+                dispatch_and_report(20)
+                time.sleep(poll_interval)
+        except KeyboardInterrupt:
+            click.echo("Notification worker stopped.")
 
     @app.cli.command("backup-db")
     @click.option(

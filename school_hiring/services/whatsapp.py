@@ -1,8 +1,7 @@
-"""WhatsApp deep-link helpers.
+"""Phone normalization, message construction, and manual WhatsApp deep links.
 
-This module deliberately does not claim delivery or read status. Staff review and
-send each message in WhatsApp. An official API adapter can be added later without
-changing the database workflow.
+Manual links do not claim delivery or read status. Tracked school alerts use the
+separate transactional outbox and official Cloud API adapter.
 """
 
 from __future__ import annotations

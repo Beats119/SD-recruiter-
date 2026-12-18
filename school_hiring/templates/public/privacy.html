@@ -7,20 +7,22 @@
     <h1>Privacy &amp; teacher data</h1>
     <p class="hindi-lead">आपकी जानकारी का उपयोग केवल शिक्षक भर्ती के लिए किया जाता है।</p>
 
-    <h2>What this website collects</h2>
-    <p>The public vacancy pages do not include an application form and do not save your name, phone number or CV. When you tap a WhatsApp button, WhatsApp opens in a separate app or tab. Nothing is sent until you review and press send there.</p>
+    <h2>What the application form collects</h2>
+    <p>When you submit an application form, the school saves your name, phone number, optional email, qualification, experience, message, chosen vacancy, contact consent and application time in a <strong>private hiring register</strong>. The confirmation page shows an application reference. CV upload is not part of the current release.</p>
+    <p>When you tap a WhatsApp button instead, WhatsApp opens in a separate app or tab. Nothing is sent through that button until you review and press Send there.</p>
 
-    <h2>If you contact the school</h2>
-    <p>If you send your details to the school, authorized staff may manually add them to a private hiring register so they can review your application, arrange a demo and record the decision. Staff should collect only information needed for recruitment and should record your permission to contact you.</p>
+    <h2>How the school uses the information</h2>
+    <p>Authorized staff use the information to review your application, contact you, arrange a demo and record a recruitment decision. Staff may also add details you share during a direct conversation. They should collect only information needed for recruitment.</p>
+    <p>Application-related email or WhatsApp notifications are used only through communication providers enabled by the school. Staff can see available delivery status. A notification being sent does not mean it was read. A provider outage does not delete an application already saved in the register.</p>
 
     <h2>Who can see the register</h2>
-    <p>Candidate notes, phone numbers and demo feedback are visible only after staff sign in. They are not shown on public vacancy pages or posters. This version does not automatically send email or WhatsApp messages and does not claim to know whether a message was read.</p>
+    <p>Candidate notes, phone numbers, messages and demo feedback are visible only after staff sign in. They are not shown on public vacancy pages, posters or confirmations. Public confirmations show only the application reference and vacancy details.</p>
 
     <h2>Corrections and deletion</h2>
     <p>To ask about your information, request a correction, or request deletion when it is no longer needed for hiring, contact {{ settings.school_name }} at {{ settings.location }}{% if settings.whatsapp_number %} or WhatsApp <a href="https://wa.me/{{ settings.whatsapp_number }}" target="_blank" rel="noopener noreferrer">+{{ settings.whatsapp_number }}</a>{% endif %}.</p>
 
     <h2>CVs and automated messaging</h2>
-    <p>CV upload, automated email and official WhatsApp API messaging are not part of the current release. If added later, the privacy notice and consent choices should be updated before those features collect or send information.</p>
+    <p>CV upload is not part of the current release. Automated email and official WhatsApp messaging require separate provider setup and, where required, your opt-in. If those features change, this notice and the consent choices will be updated.</p>
   </div>
 </section>
 {% endblock %}

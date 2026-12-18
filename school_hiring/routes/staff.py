@@ -30,6 +30,7 @@ from ..models import (
     VACANCY_STATUSES,
     Candidate,
     Demo,
+    Notification,
     Vacancy,
     utc_now,
 )
@@ -426,6 +427,45 @@ def demo_outcome(demo_id: int):
     )
 
 
+@bp.get("/notifications")
+@login_required
+def notifications():
+    selected_status = request.args.get("status", "").strip()
+    query = select(Notification).order_by(Notification.created_at.desc()).limit(100)
+    if selected_status in {"pending", "sent", "failed"}:
+        query = (
+            select(Notification)
+            .where(Notification.status == selected_status)
+            .order_by(Notification.created_at.desc())
+            .limit(100)
+        )
+    items = db.session.scalars(query).all()
+    return render_template(
+        "staff/notifications.html", notifications=items, selected_status=selected_status
+    )
+
+
+@bp.post("/notifications/<int:notification_id>/retry")
+@login_required
+def notification_retry(notification_id: int):
+    notification = db.session.get(Notification, notification_id)
+    if notification is None:
+        abort(404)
+    if notification.status != "failed":
+        flash("Only a failed notification can be retried from the notification center.", "error")
+        return redirect(url_for("staff.notifications"))
+    notification.status = "pending"
+    notification.attempts = 0
+    notification.last_error = ""
+    notification.provider_message_id = ""
+    notification.sent_at = None
+    notification.next_attempt_at = utc_now()
+    notification.updated_at = utc_now()
+    db.session.commit()
+    flash("Notification requeued. The existing idempotency key was preserved.", "success")
+    return redirect(url_for("staff.notifications"))
+
+
 @bp.route("/settings", methods=["GET", "POST"])
 @login_required
 def settings():
@@ -438,6 +478,10 @@ def settings():
             form.whatsapp_number.data, allow_blank=True
         )
         school.contact_email = (form.contact_email.data or "").strip().lower()
+        school.notification_email = (form.notification_email.data or "").strip().lower()
+        school.notification_whatsapp_number = normalize_phone(
+            form.notification_whatsapp_number.data, allow_blank=True
+        )
         school.about = (form.about.data or "").strip()
         school.updated_at = utc_now()
         db.session.commit()

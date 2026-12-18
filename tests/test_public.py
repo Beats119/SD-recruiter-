@@ -31,8 +31,8 @@ def test_vacancy_page_builds_reviewed_whatsapp_link(client, vacancy_factory):
     response = client.get(f"/v/{vacancy.public_id}")
 
     assert response.status_code == 200
-    assert b"Open WhatsApp application" in response.data
-    assert b"does not send anything automatically" in response.data
+    assert b"Ask on WhatsApp" in response.data
+    assert b"sends only when you press Send" in response.data
     match = re.search(rb'href="([^"]*wa\.me[^"]*)"', response.data)
     assert match is not None
     url = html.unescape(match.group(1).decode())
@@ -73,6 +73,6 @@ def test_privacy_and_health(client):
     health = client.get("/health")
 
     assert privacy.status_code == 200
-    assert b"do not save your name" in privacy.data
+    assert b"private hiring register" in privacy.data
     assert health.status_code == 200
     assert health.get_json() == {"status": "ok"}
