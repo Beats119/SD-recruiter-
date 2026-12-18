@@ -1,0 +1,92 @@
+name: school-hiring-oracle
+
+# Oracle target: one VM, one public Caddy proxy, one web process and one worker.
+# Do not scale web or worker: the small-school design uses one dispatcher and
+# in-memory login throttling. See docs/ORACLE_CLOUD.md before changing this.
+x-app-environment: &app-environment
+  APP_ENV: production
+  SECRET_KEY: "${SECRET_KEY:?Set SECRET_KEY in /opt/school-hiring/.env}"
+  DATABASE_URL: "${DATABASE_URL:-sqlite:////data/school_hiring.db}"
+  AUTO_CREATE_DB: "false"
+  PORT: "5000"
+  WEB_CONCURRENCY: "1"
+  SESSION_COOKIE_SECURE: "true"
+  TRUST_PROXY_HEADERS: "true"
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: school-hiring-oracle:local
+    env_file:
+      - .env
+    environment: *app-environment
+    volumes:
+      - school_data:/data
+      - school_instance:/app/instance
+    expose:
+      - "5000"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: school-hiring-oracle:local
+    command: flask --app school_hiring run-notification-worker
+    env_file:
+      - .env
+    environment: *app-environment
+    volumes:
+      - school_data:/data
+      - school_instance:/app/instance
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      DOMAIN: "${DOMAIN:?Set DOMAIN in .env to a public DNS name}"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/oracle/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *default-logging
+
+volumes:
+  school_data:
+  school_instance:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,13 @@
+[Unit]
+Description=Daily SD Public School backup at about 02:00 India time
+
+[Timer]
+# 20:30 UTC is 02:00 IST the following day. Persistent catches a missed run
+# after the VM has been off; RandomizedDelaySec avoids a fixed daily spike.
+OnCalendar=*-*-* 20:30:00 UTC
+Persistent=true
+RandomizedDelaySec=15m
+Unit=school-hiring-backup.service
+
+[Install]
+WantedBy=timers.target

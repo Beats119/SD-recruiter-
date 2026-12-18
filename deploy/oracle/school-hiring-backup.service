@@ -1,0 +1,16 @@
+[Unit]
+Description=Verified SD Public School SQLite backup
+Requires=docker.service
+After=docker.service
+ConditionPathExists=/opt/school-hiring/.env
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+Environment=SCHOOL_HIRING_ROOT=/opt/school-hiring
+EnvironmentFile=-/etc/school-hiring-backup.env
+ExecStart=/opt/school-hiring/deploy/oracle/backup.sh
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

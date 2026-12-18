@@ -13,5 +13,7 @@ instance
 *.sqlite*
 backups
 tests
+deploy
+docs
 htmlcov
 .coverage
