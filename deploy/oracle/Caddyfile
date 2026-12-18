@@ -1,0 +1,8 @@
+# Set DOMAIN in /opt/school-hiring/.env to a public DNS name, without https://.
+# Caddy obtains and renews the certificate and redirects HTTP to HTTPS.
+# This is the only proxy in the Oracle design; do not add a CDN/load balancer
+# without reviewing TRUST_PROXY_HEADERS and client-IP handling.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:5000
+}

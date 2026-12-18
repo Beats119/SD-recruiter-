@@ -163,6 +163,8 @@ Tests cover a raw legacy-schema upgrade, preservation of settings/data, website-
 
 Gunicorn serves `wsgi:app`. Docker Compose scaffolding defines one web and one worker with a persistent `/data` volume and a database-aware `/health` endpoint. Container startup has not been runtime-verified in the current sandbox. Multiple dispatchers require claim locking; multiple web replicas also require shared rate-limit storage and a deliberate PostgreSQL deployment.
 
+The Oracle-specific composition adds one Caddy proxy, private container networking, persistent certificate/data volumes, log rotation, and a host backup timer. Its shell syntax, environment validator, and security invariants are automated in `tests/test_oracle_deployment.py`. `tests/test_oracle_restore.py` exercises atomic replacement and corrupt/unknown-backup refusal on temporary databases; `tests/test_oracle_restore_preflight.py` runs real application migrations and verifies wrong-path, missing-column, and missing-index refusal. These checks do not prove Docker/Caddy startup, certificate issuance, Oracle firewall behavior, the end-to-end container restore wrapper, or backup restoration on a real VM. See `docs/ORACLE_CLOUD.md` for the required fake-data rehearsal.
+
 ## Verification boundaries
 
 Automated tests use fake provider adapters and temporary databases. They do not prove real SMTP delivery, Meta approval/credentials, provider webhooks, continuous-worker operation under a process manager, Docker startup, PostgreSQL behavior, or browser behavior across physical low-cost devices. Those require environment-specific smoke tests and monitoring before launch.

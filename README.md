@@ -12,7 +12,7 @@ The application is a modular Flask monolith with SQLAlchemy. SQLite is the local
 - A transactional notification outbox for school email and/or official WhatsApp Cloud API alerts. Provider failure does not roll back or lose the application.
 - Private recipient settings, candidate delivery history, a notification center, and manual retry of failed alerts.
 - Manual `wa.me` sharing/contact remains available as a fallback. Manual actions are **not** tracked delivery.
-- Database migrations, health check, SQLite backup command, Docker deployment scaffolding, and automated tests.
+- Database migrations, health check, SQLite backup command, Docker/Oracle VM deployment scaffolding, and automated tests.
 
 ### Delivery status—important
 
@@ -180,6 +180,12 @@ Open port `5000`, or set `HOST_PORT`. For public HTTPS use `SESSION_COOKIE_SECUR
 
 Docker is not installed in the current development sandbox, so Compose/container startup has **not** been runtime-verified here.
 
+## Oracle Cloud Always Free
+
+For a single Oracle Ubuntu VM, use [`docs/ORACLE_CLOUD.md`](docs/ORACLE_CLOUD.md). The supplied `compose.oracle.yaml` adds Caddy HTTPS, keeps port 5000 private, starts one web process and one notification worker, persists the SQLite database and Caddy certificates, rotates logs, and installs a daily integrity-checked backup timer. `deploy/oracle/bootstrap.sh` automates the VM setup after the private `.env` is prepared; `deploy/oracle/smoke.sh` checks the public HTTPS deployment. `deploy/oracle/restore.sh` provides a confirmed, safety-copy-preserving restore with staged migration/schema checks.
+
+The Oracle guide includes the exact Always Free VM/firewall/DNS choices, staff-account creation, no-cost off-VM backup downloads, a fake-data restore drill, update commands, and troubleshooting. It is a **deployment preparation**, not a claim that your VM is already live: Docker/Caddy, the end-to-end container restore wrapper, and Oracle-specific startup still require an on-VM rehearsal, and real provider delivery remains unverified.
+
 For multiple web replicas or workers, use PostgreSQL, shared rate-limit storage, and a deliberate outbox claiming design; the current small-school setup is one web process plus one notification worker.
 
 ## Backup and restore
@@ -190,7 +196,7 @@ flask --app school_hiring backup-db --output backups/school-backup.db
 docker compose exec web flask --app school_hiring backup-db --output /data/school-backup.db
 ```
 
-The output must not already exist. Copy backups to protected external storage; they contain personal teacher data. Test restores periodically. Stop the app before replacing a SQLite database with a verified backup. For PostgreSQL use `pg_dump` and the provider's restore process.
+The output must not already exist. Copy backups to protected external storage; they contain personal teacher data. Test restores periodically. Stop the app before replacing a SQLite database with a verified backup; on the Oracle VM, use the guarded `deploy/oracle/restore.sh` procedure in the Oracle guide rather than manually overwriting the live file. For PostgreSQL use `pg_dump` and the provider's restore process.
 
 ## Tests and quality checks
 
@@ -198,7 +204,7 @@ The output must not already exist. Copy backups to protected external storage; t
 pip install -r requirements-dev.txt
 pytest -q
 ruff check .
-python -m compileall -q school_hiring tests migrations run.py wsgi.py
+python -m compileall -q school_hiring tests migrations run.py wsgi.py deploy/oracle
 ```
 
 Tests cover public/private visibility, authentication and CSRF, vacancy/application workflows, normalized duplicate detection and database uniqueness, a forced two-thread SQLite submission race, consent/privacy, demos, recipient settings, atomic outbox enqueueing and rollback, fake SMTP/WhatsApp adapters, retries, notification management/CLI, backups, security headers, dotenv loading, production defaults, fresh/legacy migrations, deterministic backfill, and duplicate-collision refusal.
