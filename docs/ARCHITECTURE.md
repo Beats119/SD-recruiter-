@@ -167,4 +167,4 @@ The Oracle-specific composition adds one Caddy proxy, private container networki
 
 ## Verification boundaries
 
-Automated tests use fake provider adapters and temporary databases. They do not prove real SMTP delivery, Meta approval/credentials, provider webhooks, continuous-worker operation under a process manager, Docker startup, PostgreSQL behavior, or browser behavior across physical low-cost devices. Those require environment-specific smoke tests and monitoring before launch.
+Automated tests use fake provider adapters and temporary databases. The route inventory and dummy-data matrix cover every current application route and anonymous protection on every staff route/method, with additional positive and negative workflow cases. They do not prove every possible input combination, real SMTP delivery, Meta approval/credentials, provider webhooks, continuous-worker operation under a process manager, Docker startup, PostgreSQL behavior, or browser behavior across physical low-cost devices. Those require environment-specific smoke tests and monitoring before launch.

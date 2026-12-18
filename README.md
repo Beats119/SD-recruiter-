@@ -209,6 +209,8 @@ python -m compileall -q school_hiring tests migrations run.py wsgi.py deploy/ora
 
 Tests cover public/private visibility, authentication and CSRF, vacancy/application workflows, normalized duplicate detection and database uniqueness, a forced two-thread SQLite submission race, consent/privacy, demos, recipient settings, atomic outbox enqueueing and rollback, fake SMTP/WhatsApp adapters, retries, notification management/CLI, backups, security headers, dotenv loading, production defaults, fresh/legacy migrations, deterministic backfill, and duplicate-collision refusal.
 
+`tests/test_route_coverage.py` adds a dummy-data matrix for all **26 current application route rules** (excluding static files), anonymous-access checks for every staff route/method, authenticated page and edit coverage, missing-record and invalid-form cases, confirmation privacy, safe health failure, honeypot/request-size limits, inactive users, and real login/application rate-limit checks. An inventory guard fails when a future route is added without updating the reviewed matrix. This is route-level automation—not exhaustive input fuzzing, a penetration test, manual browser certification, or real-provider verification.
+
 ## Production and privacy checklist
 
 - Use HTTPS, secure cookies, a persistent database, protected backups, and individual staff accounts.
