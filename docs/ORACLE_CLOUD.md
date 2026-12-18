@@ -114,7 +114,7 @@ On the VM, run:
 sudo mkdir -p /opt/school-hiring
 sudo chown "$USER":"$USER" /opt/school-hiring
 git clone --branch arena/2ced3fd2-ai-vs-real-image-detection --single-branch \
-  https://github.com/Beats119/ai-vs-real-image-detection.git /opt/school-hiring
+  https://github.com/Beats119/SD-recruiter-.git /opt/school-hiring
 cd /opt/school-hiring
 cp deploy/oracle/env.example .env
 chmod 600 .env
