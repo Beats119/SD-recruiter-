@@ -1,0 +1,17 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+instance
+*.db
+*.sqlite*
+backups
+tests
+htmlcov
+.coverage

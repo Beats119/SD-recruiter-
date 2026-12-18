@@ -1,0 +1,28 @@
+{% macro csrf_field(form) %}
+  {% if form.csrf_token is defined %}{{ form.csrf_token() }}{% endif %}
+{% endmacro %}
+
+{% macro input(field, help_text="") %}
+  <div class="form-field{% if field.errors %} has-error{% endif %}">
+    {{ field.label }}
+    {{ field(class_="input") }}
+    {% if help_text %}<p class="field-help">{{ help_text }}</p>{% endif %}
+    {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+  </div>
+{% endmacro %}
+
+{% macro stage_badge(stage) %}
+  <span class="badge stage-{{ stage }}">{{ candidate_stage_labels.get(stage, stage.replace('_', ' ')|title) }}</span>
+{% endmacro %}
+
+{% macro vacancy_badge(status) %}
+  <span class="badge vacancy-{{ status }}">{{ vacancy_status_labels.get(status, status|title) }}</span>
+{% endmacro %}
+
+{% macro whatsapp_link(url, label) %}
+  {% if url %}
+    <a class="button button-whatsapp" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} <span aria-hidden="true">↗</span></a>
+  {% else %}
+    <button class="button button-secondary" type="button" disabled>{{ label }} — setup pending</button>
+  {% endif %}
+{% endmacro %}

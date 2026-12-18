@@ -1,0 +1,20 @@
+{% extends "staff/base.html" %}
+{% from "macros.html" import stage_badge with context %}
+{% block title %}Teacher register{% endblock %}
+{% block staff_content %}
+<div class="page-heading"><div><p class="eyebrow">Private hiring register</p><h1>Teachers</h1><p>Review applications, contact shortlisted teachers and record decisions.</p></div><a class="button button-primary" href="{{ url_for('staff.candidate_new') }}">+ Add teacher</a></div>
+
+<form class="filter-bar candidate-filters" method="get">
+  <div class="form-field filter-search"><label for="q">Search</label><input class="input" id="q" name="q" value="{{ query_text }}" placeholder="Name, phone or qualification"></div>
+  <div class="form-field"><label for="stage">Stage</label><select class="input" id="stage" name="stage"><option value="">All stages</option>{% for value, label in stages.items() %}<option value="{{ value }}" {% if selected_stage == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+  <div class="form-field"><label for="vacancy">Vacancy</label><select class="input" id="vacancy" name="vacancy"><option value="">All vacancies</option>{% for vacancy in vacancies %}<option value="{{ vacancy.id }}" {% if selected_vacancy == vacancy.id %}selected{% endif %}>{{ vacancy.subject }}</option>{% endfor %}</select></div>
+  <button class="button button-secondary" type="submit">Filter</button>{% if query_text or selected_stage or selected_vacancy %}<a class="text-link" href="{{ url_for('staff.candidates') }}">Clear</a>{% endif %}
+</form>
+
+<section class="panel table-panel">
+  {% if candidates %}<div class="table-scroll"><table><thead><tr><th>Teacher</th><th>Vacancy</th><th>Source</th><th>Stage</th><th>Added</th><th></th></tr></thead><tbody>
+    {% for candidate in candidates %}<tr><td><a class="table-primary" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) }}">{{ candidate.name }}</a><small>{{ candidate.phone|phone_display }}</small></td><td>{{ candidate.vacancy.subject if candidate.vacancy else 'General' }}</td><td>{{ sources.get(candidate.source, candidate.source) }}</td><td>{{ stage_badge(candidate.stage) }}</td><td>{{ candidate.created_at|school_datetime }}</td><td><a href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) }}">Open →</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state"><h2>No teachers found</h2><p>Add a teacher after a WhatsApp conversation, or clear the filters.</p><a class="button button-primary" href="{{ url_for('staff.candidate_new') }}">Add teacher</a></div>{% endif %}
+</section>
+<p class="small-print">This register contains personal information. Use it only for recruitment and sign out on shared devices.</p>
+{% endblock %}

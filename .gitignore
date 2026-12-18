@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+instance/
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+backups/
+*.backup
+
+# Test and lint artifacts
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Containers and editors
+.DS_Store
+.idea/
+.vscode/

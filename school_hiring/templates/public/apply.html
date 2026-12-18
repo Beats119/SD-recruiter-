@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf_field, input, whatsapp_link with context %}
+{% block title %}Apply — {{ vacancy.subject }} Teacher{% endblock %}
+{% block content %}
+<section class="section application-section">
+  <div class="container application-container">
+    <a class="back-link" href="{{ url_for('public.vacancy', public_id=vacancy.public_id) }}">← Back to vacancy</a>
+    <div class="application-heading">
+      <p class="eyebrow">Teacher application · {{ settings.school_name }}</p>
+      <h1>Apply for {{ vacancy.subject }} Teacher</h1>
+      <p class="hindi-lead">इस पद के लिए अपना विवरण भरें। हम आपके आवेदन की समीक्षा करेंगे।</p>
+      <p>Complete the short form below. Your application goes directly into the school’s private hiring register.</p>
+    </div>
+
+    <div class="application-steps" aria-label="Application progress">
+      <span class="active"><strong>1</strong> Your details</span>
+      <span><strong>2</strong> School review</span>
+      <span><strong>3</strong> Demo &amp; decision</span>
+    </div>
+
+    <div class="application-layout">
+      <form method="post" class="panel form-panel stack-form application-form" novalidate>
+        {{ csrf_field(form) }}
+        <div class="form-grid">
+          {{ input(form.name, "Enter your name as you would like the school to address you.") }}
+          {{ input(form.phone, "Include country code. For India: 91 followed by your 10-digit mobile number.") }}
+          {{ input(form.qualification) }}
+          {{ input(form.experience, "For example: 3 years, or Fresher") }}
+        </div>
+        {{ input(form.email, "Optional. Useful if you prefer email updates.") }}
+        {{ input(form.message, "Optional. Tell the school which classes you can teach and when you are available for a demo.") }}
+        <div class="honeypot" aria-hidden="true">
+          <label for="{{ form.website.id }}">Leave this field empty</label>
+          {{ form.website(class_="input", tabindex="-1", autocomplete="off") }}
+        </div>
+        <div class="form-field checkbox-field{% if form.contact_consent.errors %} has-error{% endif %}">
+          {{ form.contact_consent() }} {{ form.contact_consent.label }}
+          {% for error in form.contact_consent.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        </div>
+        {% for error in form.website.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+        <button class="button button-primary button-large button-full" type="submit">Submit application <span aria-hidden="true">→</span></button>
+        <p class="small-print">By submitting, you send these details to {{ settings.school_name }} for recruitment. Please read the <a href="{{ url_for('public.privacy') }}">privacy notice</a>. Submitting does not guarantee shortlisting or selection.</p>
+      </form>
+
+      <aside class="stack-sections">
+        <section class="panel vacancy-summary">
+          <p class="eyebrow">You are applying for</p>
+          <h2>{{ vacancy.subject }} Teacher</h2>
+          <dl class="detail-list">
+            <div><dt>Classes</dt><dd>{{ vacancy.classes }}</dd></div>
+            <div><dt>Positions</dt><dd>{{ vacancy.positions }}</dd></div>
+            {% if vacancy.qualification %}<div><dt>Requirement</dt><dd>{{ vacancy.qualification }}</dd></div>{% endif %}
+            <div><dt>Location</dt><dd>{{ settings.location }}</dd></div>
+          </dl>
+        </section>
+        <section class="panel">
+          <h2>Prefer WhatsApp?</h2>
+          <p>You can ask a question or send your details in a prepared WhatsApp message instead.</p>
+          {{ whatsapp_link(whatsapp_url, 'Ask on WhatsApp') }}
+          <p class="small-print">WhatsApp opens separately. Nothing is sent until you review and press Send.</p>
+        </section>
+        <section class="panel notice">
+          <strong>What happens next?</strong>
+          <p>The school reviews your details. If shortlisted, staff will contact you with demo instructions. Please keep your reference number after submitting.</p>
+        </section>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

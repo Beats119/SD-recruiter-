@@ -1,0 +1,79 @@
+{% extends "staff/base.html" %}
+{% from "macros.html" import csrf_field, input, stage_badge, whatsapp_link with context %}
+{% block title %}{{ candidate.name }}{% endblock %}
+{% block staff_content %}
+<div class="page-heading">
+  <div><a class="back-link" href="{{ url_for('staff.candidates') }}">← Teacher register</a><div class="title-with-badge"><h1>{{ candidate.name }}</h1>{{ stage_badge(candidate.stage) }}</div><p>{{ candidate.vacancy.subject ~ ' · ' ~ candidate.vacancy.classes if candidate.vacancy else 'General application' }} · <strong>{{ candidate.reference }}</strong></p></div>
+  <a class="button button-secondary" href="{{ url_for('staff.candidate_edit', candidate_id=candidate.id) }}">Edit details</a>
+</div>
+
+<div class="detail-layout staff-detail-layout candidate-layout">
+  <div class="stack-sections">
+    <section class="panel">
+      <div class="section-heading compact"><div><h2>Update hiring stage</h2><p>Move the application forward or correct an earlier decision.</p></div></div>
+      <form method="post" action="{{ url_for('staff.candidate_stage', candidate_id=candidate.id) }}" class="stack-form">
+        {{ csrf_field(stage_form) }}
+        <div class="form-grid">{{ input(stage_form.stage) }}{{ input(stage_form.note, "The note is added to the private history below with a timestamp.") }}</div>
+        <button class="button button-primary" type="submit">Save stage{% if stage_form.note.data %} &amp; note{% endif %}</button>
+      </form>
+    </section>
+
+    {% if candidate.message %}
+    <section class="panel"><h2>Teacher’s application message</h2><p class="preline">{{ candidate.message }}</p><p class="small-print">Submitted through the public website form. This message is private to authorized staff.</p></section>
+    {% endif %}
+
+    <section class="panel">
+      <div class="section-heading compact"><div><h2>Notification delivery</h2><p>School alerts queued by the application outbox.</p></div><a class="text-link" href="{{ url_for('staff.notifications') }}">Notification center →</a></div>
+      {% if candidate.notifications %}
+        <div class="stack-list">{% for notification in candidate.notifications %}
+          <div class="list-row notification-row"><span class="badge notification-{{ notification.status }}">{{ notification.status|title }}</span><span class="list-main"><strong>{{ notification.channel|upper }} · {{ notification.recipient }}</strong><small>Attempts: {{ notification.attempts }}/5{% if notification.sent_at %} · Sent {{ notification.sent_at|school_datetime }}{% endif %}</small>{% if notification.last_error %}<small class="field-error">{{ notification.last_error }}</small>{% endif %}</span></div>
+        {% endfor %}</div>
+      {% else %}<p class="field-help">No automatic alerts are queued for this application. Configure private recipients in Settings for future submissions.</p>{% endif %}
+    </section>
+
+    <section class="panel">
+      <div class="section-heading compact"><div><h2>Teaching demos</h2><p>Schedule a demo, then record its outcome and feedback.</p></div></div>
+      {% if demo_forms %}
+        <div class="demo-list">
+          {% for demo, outcome_form in demo_forms %}
+            <article class="demo-card" id="demo-{{ demo.id }}">
+              <div class="demo-card-heading"><div><span class="badge demo-status-{{ demo.status }}">{{ demo.status.replace('_', ' ')|title }}</span><h3>{{ demo.scheduled_for|school_datetime }}</h3><p>{{ demo_mode_labels.get(demo.mode, demo.mode) }}{% if demo.details %} · {{ demo.details }}{% endif %}</p></div>{% if demo.outcome %}<strong>{{ demo.outcome.replace('_', ' ')|title }}</strong>{% endif %}</div>
+              {% if demo.feedback %}<div class="feedback-block"><strong>Feedback</strong><p class="preline">{{ demo.feedback }}</p></div>{% endif %}
+              <details {% if demo.status == 'scheduled' %}open{% endif %}>
+                <summary>{{ 'Update outcome' if demo.status == 'scheduled' else 'Edit outcome / feedback' }}</summary>
+                <form method="post" action="{{ url_for('staff.demo_outcome', demo_id=demo.id) }}" class="stack-form outcome-form">
+                  {{ csrf_field(outcome_form) }}
+                  <div class="form-grid">{{ input(outcome_form.outcome) }}{{ input(outcome_form.feedback) }}</div>
+                  <button class="button button-secondary" type="submit">Save demo outcome</button>
+                </form>
+              </details>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}<div class="empty-inline"><p>No demo scheduled yet.</p></div>{% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>Schedule a demo</h2>
+      <form method="post" action="{{ url_for('staff.candidate_demo_new', candidate_id=candidate.id) }}" class="stack-form">
+        {{ csrf_field(demo_form) }}
+        <div class="form-grid">{{ input(demo_form.scheduled_for, "Enter the date and time in school time (" ~ config.SCHOOL_TIMEZONE ~ ").") }}{{ input(demo_form.mode) }}</div>
+        {{ input(demo_form.details, "For example: Class 7 mathematics demo in Room 2, or a meeting link.") }}
+        <button class="button button-primary" type="submit">Schedule &amp; mark demo invited</button>
+      </form>
+      <p class="small-print">Scheduling records the invitation internally. It does not send a WhatsApp message; use the button below to review and send the details yourself.</p>
+    </section>
+
+    <section class="panel"><h2>Private staff notes</h2>{% if candidate.notes %}<div class="notes-block preline">{{ candidate.notes }}</div>{% else %}<p class="field-help">No notes recorded.</p>{% endif %}<p class="small-print">Keep notes factual, relevant to hiring and respectful. These notes are never shown on public pages.</p></section>
+  </div>
+
+  <aside class="stack-sections">
+    <section class="panel contact-panel"><p class="eyebrow">Contact &amp; application</p><h2>Teacher details</h2>
+      <dl class="detail-list"><div><dt>WhatsApp</dt><dd><a href="tel:+{{ candidate.phone }}">{{ candidate.phone|phone_display }}</a></dd></div>{% if candidate.email %}<div><dt>Email</dt><dd>{{ candidate.email }}</dd></div>{% endif %}<div><dt>Qualification</dt><dd>{{ candidate.qualification or 'Not recorded' }}</dd></div><div><dt>Experience</dt><dd>{{ candidate.experience or 'Not recorded' }}</dd></div><div><dt>Source</dt><dd>{{ sources.get(candidate.source, candidate.source) }}</dd></div><div><dt>Contact permission</dt><dd>{{ 'Recorded' if candidate.contact_consent else 'Not recorded' }}</dd></div><div><dt>Added</dt><dd>{{ candidate.created_at|school_datetime }}</dd></div></dl>
+      {% if candidate.contact_consent %}<div class="button-stack">{{ whatsapp_link(greeting_url, 'Open greeting on WhatsApp') }}{{ whatsapp_link(demo_url, 'Send latest demo details') }}</div><p class="small-print">Review and press send in WhatsApp. These manual buttons are not tracked; application-outbox delivery is shown separately above.</p>{% else %}<div class="notice notice-warning">Contact permission is not recorded. Confirm with the teacher before messaging.</div>{% endif %}
+    </section>
+    <section class="panel notice"><strong>Next best action</strong><p>{% if candidate.stage == 'new' %}Review the teacher’s qualification and experience, then move to “Under review” or arrange a demo.{% elif candidate.stage == 'under_review' %}Contact the teacher if you want to shortlist them and schedule a demo.{% elif candidate.stage == 'demo_invited' %}Send the demo details on WhatsApp and record the outcome after the demo.{% elif candidate.stage == 'demo_completed' %}Review feedback and record the final hiring decision.{% elif candidate.stage == 'selected' %}Confirm joining details directly with the teacher and close or fill the vacancy when appropriate.{% else %}Keep the record for your recruitment history or update the stage if this was a mistake.{% endif %}</p></section>
+    <section class="panel danger-zone"><h2>Privacy / deletion</h2><p>If retention is no longer needed or the teacher requests erasure, permanently delete this record, its demo history and its notification history.</p><form method="post" action="{{ url_for('staff.candidate_delete', candidate_id=candidate.id) }}" data-confirm="Permanently delete this teacher record and all demo history? This cannot be undone."><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-danger" type="submit">Delete teacher record</button></form></section>
+  </aside>
+</div>
+{% endblock %}

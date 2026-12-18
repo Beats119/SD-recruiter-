@@ -1,0 +1,61 @@
+{% extends "staff/base.html" %}
+{% from "macros.html" import stage_badge with context %}
+{% block title %}Hiring overview{% endblock %}
+{% block staff_content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Staff dashboard</p><h1>Good to see you, {{ current_user.name.split()[0] }}</h1><p>Here is the latest teacher-hiring activity for {{ school_settings.school_name }}.</p></div>
+  <div class="button-row"><a class="button button-secondary" href="{{ url_for('staff.vacancy_new') }}">+ Add vacancy</a><a class="button button-primary" href="{{ url_for('staff.candidate_new') }}">+ Add teacher</a></div>
+</div>
+
+{% if not school_settings.whatsapp_number %}
+<div class="notice notice-warning"><strong>WhatsApp setup is pending.</strong> Teachers cannot send an application until you add the school number. <a href="{{ url_for('staff.settings') }}">Open settings →</a></div>
+{% endif %}
+
+<div class="metric-grid">
+  <a class="metric-card" href="{{ url_for('staff.vacancies', status='open') }}"><span>Open vacancies</span><strong>{{ open_vacancies }}</strong><small>View positions →</small></a>
+  <a class="metric-card" href="{{ url_for('staff.candidates') }}"><span>Total teachers</span><strong>{{ total_candidates }}</strong><small>In hiring register →</small></a>
+  <a class="metric-card" href="{{ url_for('staff.candidates', stage='new') }}"><span>New to review</span><strong>{{ new_candidates }}</strong><small>Review applications →</small></a>
+  <div class="metric-card"><span>Upcoming demos</span><strong>{{ upcoming_demo_count }}</strong><small>Scheduled from now</small></div>
+  <a class="metric-card" href="{{ url_for('staff.candidates', stage='selected') }}"><span>Selected</span><strong>{{ selected_count }}</strong><small>View decisions →</small></a>
+</div>
+
+<section class="panel pipeline-panel">
+  <div class="section-heading compact"><div><h2>Hiring pipeline</h2><p>Select a stage to filter the teacher register.</p></div></div>
+  <div class="pipeline">
+    {% for stage, label in stages.items() %}
+      <a href="{{ url_for('staff.candidates', stage=stage) }}" class="pipeline-step stage-border-{{ stage }}"><strong>{{ stage_counts.get(stage, 0) }}</strong><span>{{ label }}</span></a>
+    {% endfor %}
+  </div>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel">
+    <div class="section-heading compact"><div><h2>Recently added teachers</h2></div><a class="text-link" href="{{ url_for('staff.candidates') }}">View all →</a></div>
+    {% if recent_candidates %}
+      <div class="stack-list">
+        {% for candidate in recent_candidates %}
+          <a class="list-row" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) }}">
+            <span class="avatar" aria-hidden="true">{{ candidate.name[0]|upper }}</span>
+            <span class="list-main"><strong>{{ candidate.name }}</strong><small>{{ candidate.vacancy.subject if candidate.vacancy else 'General application' }} · {{ candidate.phone|phone_display }}</small></span>
+            {{ stage_badge(candidate.stage) }}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}<div class="empty-inline"><p>No teachers have been added yet.</p><a class="text-link" href="{{ url_for('staff.candidate_new') }}">Add the first teacher →</a></div>{% endif %}
+  </section>
+
+  <section class="panel">
+    <div class="section-heading compact"><div><h2>Upcoming demos</h2><p>Shown in school time ({{ config.SCHOOL_TIMEZONE }}).</p></div></div>
+    {% if upcoming_demos %}
+      <div class="stack-list">
+        {% for demo in upcoming_demos %}
+          <a class="list-row demo-row" href="{{ url_for('staff.candidate_detail', candidate_id=demo.candidate_id) }}#demo-{{ demo.id }}">
+            <span class="date-tile"><strong>{{ demo.scheduled_for|school_datetime }}</strong></span>
+            <span class="list-main"><strong>{{ demo.candidate.name }}</strong><small>{{ demo_mode_labels.get(demo.mode, demo.mode) }}{% if demo.details %} · {{ demo.details }}{% endif %}</small></span>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}<div class="empty-inline"><p>No upcoming demos.</p><span class="field-help">Schedule one from a teacher’s profile.</span></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

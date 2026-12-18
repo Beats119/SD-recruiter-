@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf_field, input with context %}
+{% block title %}Staff sign in{% endblock %}
+{% block content %}
+<section class="section login-section">
+  <div class="login-card">
+    <p class="eyebrow">Private staff area</p>
+    <h1>Welcome back</h1>
+    <p>Sign in to manage vacancies, teacher applications and demos.</p>
+    <form method="post" class="stack-form">
+      {{ csrf_field(form) }}
+      {{ input(form.email, "Use the email given to you by the school administrator.") }}
+      {{ input(form.password) }}
+      <button class="button button-primary button-full" type="submit">Sign in securely</button>
+    </form>
+    <p class="small-print">Authorized school staff only. Candidate information is private. Do not share your password.</p>
+  </div>
+</section>
+{% endblock %}

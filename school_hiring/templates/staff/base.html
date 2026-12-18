@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block navigation %}
+<nav class="main-nav staff-nav" aria-label="Staff navigation">
+  <a href="{{ url_for('staff.dashboard') }}">Overview</a>
+  <a href="{{ url_for('staff.vacancies') }}">Vacancies</a>
+  <a href="{{ url_for('staff.candidates') }}">Teachers</a>
+  <a href="{{ url_for('staff.notifications') }}">Messages</a>
+  <a href="{{ url_for('staff.settings') }}">Settings</a>
+  <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="nav-button" type="submit">Sign out</button>
+  </form>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container staff-container">
+  {% block staff_content %}{% endblock %}
+</div>
+{% endblock %}

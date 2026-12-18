@@ -1,0 +1,22 @@
+{% extends "staff/base.html" %}
+{% from "macros.html" import csrf_field, input with context %}
+{% block title %}{{ 'Edit' if candidate else 'Add' }} teacher{% endblock %}
+{% block staff_content %}
+<div class="page-heading"><div><a class="back-link" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) if candidate else url_for('staff.candidates') }}">← Back</a><h1>{{ 'Edit teacher details' if candidate else 'Add a teacher' }}</h1><p>Create a private record after the teacher contacts the school or agrees to be contacted.</p></div></div>
+<form method="post" class="panel form-panel stack-form">
+  {{ csrf_field(form) }}
+  <div class="form-grid">
+    {{ input(form.name) }}
+    {{ input(form.phone, "Include country code, for example 91 followed by the 10-digit Indian mobile number.") }}
+    {{ input(form.vacancy) }}
+    {{ input(form.email, "Optional. This version does not send email automatically.") }}
+    {{ input(form.qualification) }}
+    {{ input(form.experience, "For example: 3 years, or Fresher") }}
+    {{ input(form.source, "This helps you learn which outreach channels bring teachers.") }}
+    {{ input(form.stage) }}
+  </div>
+  <div class="form-field checkbox-field{% if form.contact_consent.errors %} has-error{% endif %}">{{ form.contact_consent() }} {{ form.contact_consent.label }}<p class="field-help">For an inbound WhatsApp message, record that the teacher expects recruitment contact. Do not add purchased or scraped contact lists.</p>{% for error in form.contact_consent.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
+  {{ input(form.notes, "Private only. Record useful conversation context; avoid sensitive or irrelevant personal opinions.") }}
+  <div class="form-actions"><button class="button button-primary" type="submit">{{ 'Save changes' if candidate else 'Add to hiring register' }}</button><a class="button button-secondary" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) if candidate else url_for('staff.candidates') }}">Cancel</a></div>
+</form>
+{% endblock %}
