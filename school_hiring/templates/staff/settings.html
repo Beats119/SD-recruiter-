@@ -1,0 +1,22 @@
+{% extends "staff/base.html" %}
+{% from "macros.html" import csrf_field, input with context %}
+{% block title %}School settings{% endblock %}
+{% block staff_content %}
+<div class="page-heading"><div><p class="eyebrow">Configuration</p><h1>School settings</h1><p>These details appear on public vacancies, posters and prepared WhatsApp messages.</p></div></div>
+<div class="detail-layout staff-detail-layout">
+  <form method="post" class="panel form-panel stack-form">
+    {{ csrf_field(form) }}
+    {{ input(form.school_name) }}
+    {{ input(form.location) }}
+    {{ input(form.whatsapp_number, "Required for teacher applications. Use digits with country code; for India use 91 followed by the 10-digit number. Do not include a leading 0.") }}
+    {{ input(form.contact_email, "Optional display contact only. No email is sent by this release.") }}
+    {{ input(form.about, "A short public introduction for prospective teachers.") }}
+    <div class="form-actions"><button class="button button-primary" type="submit">Save settings</button><a class="button button-secondary" href="{{ url_for('public.index') }}" target="_blank" rel="noopener noreferrer">View public site ↗</a></div>
+  </form>
+  <aside class="stack-sections">
+    <section class="panel"><h2>How WhatsApp works here</h2><p>Buttons open <strong>wa.me</strong> with a prepared message. You or the teacher review and press send in WhatsApp.</p><ul class="plain-list"><li>No WhatsApp password or API token is stored.</li><li>No delivery or read receipt is claimed.</li><li>No automatic reminders are sent.</li></ul><p class="field-help">Official automated WhatsApp and email can be added later after business verification, opt-in, provider setup and pricing review.</p></section>
+    <section class="panel"><h2>Your staff account</h2><dl class="detail-list"><div><dt>Name</dt><dd>{{ current_user.name }}</dd></div><div><dt>Login email</dt><dd>{{ current_user.email }}</dd></div></dl><p class="field-help">Additional accounts can be created by the administrator with the documented <code>create-admin</code> command. Passwords are never stored in plain text.</p></section>
+    <section class="panel notice"><strong>Protect candidate data</strong><p>Use HTTPS, a persistent backed-up database and individual staff accounts. Keep the repository private and never commit the <code>.env</code> file or database.</p></section>
+  </aside>
+</div>
+{% endblock %}
