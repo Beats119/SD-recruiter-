@@ -53,6 +53,13 @@ def submit_application(
     existing = find_by_dedupe_key(dedupe_key)
     if existing is not None:
         return existing, False
+    if clean_phone.startswith("91") and len(clean_phone) == 12:
+        # Records stored before phone normalization added the country code
+        # carry a dedupe key built from the bare 10-digit number.
+        legacy_key = dedupe_key_for(vacancy.id, clean_name, clean_phone[2:])
+        existing = find_by_dedupe_key(legacy_key)
+        if existing is not None:
+            return existing, False
 
     candidate = Candidate(
         vacancy=vacancy,

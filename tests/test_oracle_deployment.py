@@ -201,3 +201,12 @@ def test_oracle_templates_have_blank_secrets_and_domain():
     assert "SECRET_KEY=replace-with-a-long-random-secret" in template
     assert "\nSMTP_PASSWORD=\n" in template
     assert "\nWHATSAPP_ACCESS_TOKEN=\n" in template
+
+
+def test_oracle_guide_clones_this_repository():
+    guide = (ROOT / "docs" / "ORACLE_CLOUD.md").read_text(encoding="utf-8")
+
+    assert "https://github.com/Beats119/SD-recruiter-.git" in guide
+    assert "--branch main" in guide
+    assert "ai-vs-real-image-detection" not in guide
+    assert "Uprush" not in guide

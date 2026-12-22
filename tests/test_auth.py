@@ -158,3 +158,87 @@ def test_production_rejects_short_secret_key(tmp_path):
                 "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 'production.db'}",
             }
         )
+
+
+def _rate_limited_client(tmp_path, remote_addr):
+    app = create_app(
+        {
+            "TESTING": True,
+            "APP_ENV": "testing",
+            "SECRET_KEY": "ratelimit-test-secret",
+            "SQLALCHEMY_DATABASE_URI": f"sqlite:///{tmp_path / 'ratelimit.db'}",
+            "WTF_CSRF_ENABLED": False,
+            "RATELIMIT_ENABLED": True,
+            "AUTO_CREATE_DB": True,
+        }
+    )
+    with app.app_context():
+        admin = StaffUser(name="Asha Verma", email="head@example.com", active=True)
+        admin.set_password("test-password-123")
+        db.session.add(admin)
+        db.session.commit()
+    client = app.test_client()
+    client.environ_base["REMOTE_ADDR"] = remote_addr
+    return client
+
+
+def test_login_page_views_do_not_consume_rate_limit(tmp_path):
+    client = _rate_limited_client(tmp_path, "10.10.0.1")
+
+    for _ in range(8):
+        assert client.get("/staff/login").status_code == 200
+
+    response = client.post(
+        "/staff/login",
+        data={"email": "head@example.com", "password": "test-password-123"},
+    )
+    assert response.status_code == 302
+
+
+def test_successful_logins_do_not_consume_rate_limit(tmp_path):
+    client = _rate_limited_client(tmp_path, "10.10.0.2")
+
+    for _ in range(6):
+        response = client.post(
+            "/staff/login",
+            data={"email": "head@example.com", "password": "test-password-123"},
+        )
+        assert response.status_code == 302
+        assert client.post("/staff/logout").status_code == 302
+
+
+def test_repeated_failed_logins_are_throttled(tmp_path):
+    client = _rate_limited_client(tmp_path, "10.10.0.3")
+
+    for _ in range(5):
+        response = client.post(
+            "/staff/login",
+            data={"email": "head@example.com", "password": "wrong-password"},
+        )
+        assert response.status_code == 200
+
+    response = client.post(
+        "/staff/login",
+        data={"email": "head@example.com", "password": "wrong-password"},
+    )
+    assert response.status_code == 429
+    # Viewing the page is still allowed; only attempts are throttled.
+    assert client.get("/staff/login").status_code == 200
+
+
+def test_unknown_email_still_verifies_a_password_hash(client, monkeypatch):
+    calls = []
+    monkeypatch.setattr(
+        "school_hiring.routes.auth.check_password_hash",
+        lambda password_hash, password: calls.append(password_hash) or False,
+        raising=False,
+    )
+
+    response = client.post(
+        "/staff/login",
+        data={"email": "nobody@example.com", "password": "whatever-123"},
+    )
+
+    assert response.status_code == 200
+    assert b"Email or password is incorrect" in response.data
+    assert len(calls) == 1

@@ -34,6 +34,7 @@ from ..models import (
     Vacancy,
     utc_now,
 )
+from ..services.applications import dedupe_key_for, find_by_dedupe_key
 from ..services.candidates import change_stage, record_demo_outcome, schedule_demo
 from ..services.school import get_settings
 from ..services.whatsapp import (
@@ -248,8 +249,15 @@ def candidates():
 
 def populate_candidate(candidate: Candidate, form: CandidateForm) -> None:
     candidate.vacancy_id = int(form.vacancy.data) if form.vacancy.data else None
-    candidate.name = form.name.data.strip()
+    candidate.name = " ".join(form.name.data.split())
     candidate.phone = normalize_phone(form.phone.data)
+    # Keep the dedupe key in step with the identity fields so a later
+    # online application from the same teacher is recognised as a duplicate.
+    candidate.dedupe_key = (
+        dedupe_key_for(candidate.vacancy_id, candidate.name, candidate.phone)
+        if candidate.vacancy_id
+        else None
+    )
     candidate.email = (form.email.data or "").strip().lower()
     candidate.qualification = (form.qualification.data or "").strip()
     candidate.experience = (form.experience.data or "").strip()
@@ -260,6 +268,25 @@ def populate_candidate(candidate: Candidate, form: CandidateForm) -> None:
     candidate.updated_at = utc_now()
 
 
+def dedupe_conflict(candidate: Candidate) -> bool:
+    """True when another record already holds this candidate's dedupe key."""
+
+    if not candidate.dedupe_key:
+        return False
+    # The candidate may already carry the conflicting key in-session; do not
+    # let the lookup flush it into the unique constraint before we can
+    # report the conflict cleanly.
+    with db.session.no_autoflush:
+        existing = find_by_dedupe_key(candidate.dedupe_key)
+    return existing is not None and existing.id != candidate.id
+
+
+DUPLICATE_CANDIDATE_MESSAGE = (
+    "A teacher record already exists for this name, phone number and "
+    "vacancy. Open that record instead of creating a duplicate."
+)
+
+
 @bp.route("/candidates/new", methods=["GET", "POST"])
 @login_required
 def candidate_new():
@@ -268,6 +295,12 @@ def candidate_new():
     if form.validate_on_submit():
         candidate = Candidate()
         populate_candidate(candidate, form)
+        if dedupe_conflict(candidate):
+            db.session.rollback()
+            flash(DUPLICATE_CANDIDATE_MESSAGE, "error")
+            return render_template(
+                "staff/candidate_form.html", form=form, candidate=None
+            )
         db.session.add(candidate)
         db.session.commit()
         flash("Teacher added to the hiring register.", "success")
@@ -350,6 +383,12 @@ def candidate_edit(candidate_id: int):
     set_vacancy_choices(form)
     if form.validate_on_submit():
         populate_candidate(candidate, form)
+        if dedupe_conflict(candidate):
+            db.session.rollback()
+            flash(DUPLICATE_CANDIDATE_MESSAGE, "error")
+            return render_template(
+                "staff/candidate_form.html", form=form, candidate=candidate
+            )
         db.session.commit()
         flash("Teacher details updated.", "success")
         return redirect(url_for("staff.candidate_detail", candidate_id=candidate.id))

@@ -196,7 +196,7 @@ def test_settings_validate_and_normalize_whatsapp(auth_client):
         },
     )
     assert invalid.status_code == 200
-    assert "8–15 digits" in invalid.get_data(as_text=True)
+    assert "10-digit" in invalid.get_data(as_text=True)
     assert get_settings().whatsapp_number == "919876543210"
 
     valid = auth_client.post(
@@ -246,3 +246,75 @@ def test_candidate_delete_removes_demo_history_but_keeps_vacancy(
     assert db.session.get(Candidate, candidate_id) is None
     assert db.session.get(Demo, demo_id) is None
     assert db.session.get(Vacancy, vacancy_id) is not None
+
+
+def test_editing_candidate_phone_recomputes_dedupe_key(auth_client, vacancy_factory):
+    from school_hiring.services.applications import dedupe_key_for, submit_application
+
+    vacancy = vacancy_factory()
+    response = auth_client.post(
+        "/staff/candidates/new", data=candidate_form_data(vacancy.id)
+    )
+    assert response.status_code == 302
+    candidate = db.session.scalar(select(Candidate))
+
+    response = auth_client.post(
+        f"/staff/candidates/{candidate.id}/edit",
+        data=candidate_form_data(vacancy.id, phone="9812345670"),
+    )
+    assert response.status_code == 302
+    db.session.refresh(candidate)
+    assert candidate.phone == "919812345670"
+    assert candidate.dedupe_key == dedupe_key_for(
+        vacancy.id, "Seema Singh", "919812345670"
+    )
+
+    # The same teacher applying online with the corrected number is a
+    # duplicate, not a second record.
+    existing, created = submit_application(
+        vacancy=vacancy,
+        name="Seema Singh",
+        phone="9812345670",
+        qualification="B.Ed.",
+        contact_consent=True,
+    )
+    assert created is False
+    assert existing.id == candidate.id
+    assert len(db.session.scalars(select(Candidate)).all()) == 1
+
+
+def test_editing_candidate_into_existing_record_is_rejected(
+    auth_client, vacancy_factory
+):
+    vacancy = vacancy_factory()
+    assert (
+        auth_client.post(
+            "/staff/candidates/new", data=candidate_form_data(vacancy.id)
+        ).status_code
+        == 302
+    )
+    assert (
+        auth_client.post(
+            "/staff/candidates/new",
+            data=candidate_form_data(
+                vacancy.id,
+                name="Rahul Kumar",
+                phone="9812345671",
+                email="rahul@example.com",
+            ),
+        ).status_code
+        == 302
+    )
+    rahul = db.session.scalar(select(Candidate).where(Candidate.name == "Rahul Kumar"))
+
+    response = auth_client.post(
+        f"/staff/candidates/{rahul.id}/edit",
+        data=candidate_form_data(vacancy.id),  # Seema's name + phone
+    )
+
+    assert response.status_code == 200
+    assert b"already exists" in response.data
+    db.session.refresh(rahul)
+    assert rahul.name == "Rahul Kumar"
+    assert rahul.phone == "919812345671"
+    assert len(db.session.scalars(select(Candidate)).all()) == 2

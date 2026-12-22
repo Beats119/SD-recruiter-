@@ -121,7 +121,7 @@ Candidate deletion cascades to demo and notification history but leaves the vaca
 
 - Demo form values are interpreted in `SCHOOL_TIMEZONE`, converted to UTC for storage, and converted back for display.
 - SQLite may return naive datetimes; helpers explicitly treat stored values as UTC before conversion. Retry scheduling uses UTC consistently.
-- `normalize_phone` accepts common punctuation and `00` international prefixes, requires 8–15 digits and a country code, and rejects a leading zero or arbitrary letters.
+- `normalize_phone` accepts common punctuation and `+`/`00` international prefixes, adds `91` to a bare 10-digit Indian mobile (with or without the trunk `0`), and rejects numbers that are not a valid Indian mobile or a complete international number.
 - Application phone/name normalization feeds both stored data and the deterministic dedupe key.
 - Manual WhatsApp links have no delivery webhook and never mark a message sent, delivered, or read.
 - Scheduling a demo changes internal state only; it does not claim the teacher was notified.

@@ -59,7 +59,7 @@ def test_settings_reject_invalid_notification_whatsapp(auth_client):
     )
 
     assert response.status_code == 200
-    assert "8–15 digits" in response.get_data(as_text=True)
+    assert "10-digit" in response.get_data(as_text=True)
     db.session.expire_all()
     assert get_settings().notification_whatsapp_number == ""
 

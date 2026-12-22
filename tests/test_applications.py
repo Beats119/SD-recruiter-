@@ -97,7 +97,7 @@ def test_invalid_application_is_not_saved(client, vacancy_factory):
 
     assert response.status_code == 200
     page = response.get_data(as_text=True)
-    assert "8–15 digits" in page
+    assert "10-digit" in page
     assert "This field is required" in page
     assert db.session.scalar(select(Candidate)) is None
 
@@ -183,3 +183,47 @@ def test_closed_vacancy_cannot_receive_applications(client, vacancy_factory):
     assert get_response.status_code == 404
     assert post_response.status_code == 404
     assert db.session.scalar(select(Candidate)) is None
+
+
+def test_application_without_country_code_is_stored_with_91(client, vacancy_factory):
+    vacancy = vacancy_factory()
+
+    response = client.post(
+        f"/v/{vacancy.public_id}/apply",
+        data=application_form_data(phone="9812345670"),
+    )
+
+    assert response.status_code == 302
+    candidate = db.session.scalar(select(Candidate))
+    assert candidate.phone == "919812345670"
+
+
+def test_reapplication_matches_legacy_record_stored_without_country_code(
+    client, vacancy_factory
+):
+    vacancy = vacancy_factory()
+    legacy = Candidate(
+        vacancy_id=vacancy.id,
+        name="Seema Singh",
+        phone="9812345670",
+        qualification="B.Ed.",
+        source="website",
+        stage="new",
+        contact_consent=True,
+        dedupe_key=hashlib.sha256(
+            f"{vacancy.id}:seema singh:9812345670".encode()
+        ).hexdigest(),
+    )
+    db.session.add(legacy)
+    db.session.commit()
+
+    response = client.post(
+        f"/v/{vacancy.public_id}/apply",
+        data=application_form_data(phone="9812345670"),
+    )
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith(
+        f"/application/{legacy.public_id}/confirmation"
+    )
+    assert len(db.session.scalars(select(Candidate)).all()) == 1

@@ -17,7 +17,14 @@ from school_hiring.services.whatsapp import (
     [
         ("+91 98765 43210", "919876543210"),
         ("0091 98765 43210", "919876543210"),
-        ("(914) 555-2671", "9145552671"),
+        ("91 98765 43210", "919876543210"),
+        # Indian mobiles typed without a country code get 91 added, so
+        # WhatsApp links reach the teacher instead of a wrong number.
+        ("9812345670", "919812345670"),
+        ("98123 45670", "919812345670"),
+        ("09812345670", "919812345670"),
+        # An explicit country code is honoured as-is.
+        ("+1 (914) 555-2671", "19145552671"),
     ],
 )
 def test_normalize_phone(raw, expected):
@@ -26,7 +33,17 @@ def test_normalize_phone(raw, expected):
 
 @pytest.mark.parametrize(
     "raw",
-    ["", "12345", "09876543210", "1234567890123456", "phone: 919876543210"],
+    [
+        "",
+        "12345",
+        "981234567",
+        "1234567890",
+        "5812345670",
+        "+91 1234567890",
+        "91981234567",
+        "1234567890123456",
+        "phone: 919876543210",
+    ],
 )
 def test_normalize_phone_rejects_invalid_numbers(raw):
     with pytest.raises(ValueError):
@@ -35,6 +52,11 @@ def test_normalize_phone_rejects_invalid_numbers(raw):
 
 def test_normalize_phone_can_allow_an_unconfigured_school_number():
     assert normalize_phone("", allow_blank=True) == ""
+
+
+def test_whatsapp_url_fixes_legacy_number_stored_without_country_code():
+    url = whatsapp_url("9812345670", "Namaste")
+    assert url.startswith("https://wa.me/919812345670?text=")
 
 
 def test_whatsapp_url_encodes_message_and_uses_https():

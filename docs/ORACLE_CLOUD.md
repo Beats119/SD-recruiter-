@@ -100,7 +100,7 @@ A bare Oracle IP is deliberately not accepted by the supplied configuration. Do 
 
 The bootstrap, backup, and restore scripts intentionally use the fixed path **`/opt/school-hiring`**. Use that exact path.
 
-The Git command below uses this edition's Oracle deployment branch. That branch must contain the pushed `compose.oracle.yaml` and `deploy/oracle/` files; a clone cannot retrieve files that exist only on another computer. If the branch is unavailable, use a newly reviewed source ZIP that contains those files instead—do not use the older Uprush pilot ZIP.
+The Git command below clones this project (`Beats119/SD-recruiter-`) from its `main` branch, which contains `compose.oracle.yaml` and `deploy/oracle/`. A clone cannot retrieve files that exist only on another computer, so push any local changes first. If Git is unavailable, use a newly reviewed source ZIP of this same project that contains those files instead.
 
 Connect from your own computer with the SSH key you downloaded (the Ubuntu image normally uses user `ubuntu`):
 
@@ -113,8 +113,8 @@ On the VM, run:
 ```bash
 sudo mkdir -p /opt/school-hiring
 sudo chown "$USER":"$USER" /opt/school-hiring
-git clone --branch arena/2ced3fd2-ai-vs-real-image-detection --single-branch \
-  https://github.com/Beats119/ai-vs-real-image-detection.git /opt/school-hiring
+git clone --branch main --single-branch \
+  https://github.com/Beats119/SD-recruiter-.git /opt/school-hiring
 cd /opt/school-hiring
 cp deploy/oracle/env.example .env
 chmod 600 .env

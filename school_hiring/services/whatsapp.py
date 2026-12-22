@@ -13,24 +13,49 @@ from ..models import Candidate, Demo, SchoolSettings, Vacancy
 from ..timeutils import to_school_time
 
 
+def _is_indian_mobile(digits: str) -> bool:
+    return len(digits) == 10 and digits[0] in "6789"
+
+
 def normalize_phone(value: str | None, *, allow_blank: bool = False) -> str:
-    """Return digits suitable for wa.me, including the country code."""
+    """Return digits suitable for wa.me, including the country code.
+
+    Teachers usually type just their 10-digit Indian mobile, so a bare
+    Indian mobile (with or without the trunk 0) gets 91 added. A number
+    with an explicit country code (+ or 00) is kept as entered.
+    """
 
     raw = (value or "").strip()
     if raw and not re.fullmatch(r"[0-9+().\-\s]+", raw):
         raise ValueError("Use only digits, spaces, and phone punctuation such as + or -.")
     digits = re.sub(r"\D", "", raw)
+    explicit_country_code = raw.startswith("+")
     if digits.startswith("00"):
         digits = digits[2:]
+        explicit_country_code = True
     if not digits and allow_blank:
         return ""
-    if not 8 <= len(digits) <= 15:
-        raise ValueError(
-            "Enter a complete phone number with country code (8–15 digits)."
-        )
-    if digits.startswith("0"):
-        raise ValueError("Include the country code and remove the leading 0.")
-    return digits
+    if explicit_country_code:
+        if digits.startswith("91") and not _is_indian_mobile(digits[2:]):
+            raise ValueError(
+                "Enter a valid 10-digit Indian mobile number after +91."
+            )
+        if not 8 <= len(digits) <= 15 or digits.startswith("0"):
+            raise ValueError(
+                "Enter a complete phone number with country code, "
+                "for example +91 98123 45670."
+            )
+        return digits
+    if _is_indian_mobile(digits):
+        return f"91{digits}"
+    if digits.startswith("0") and _is_indian_mobile(digits[1:]):
+        return f"91{digits[1:]}"
+    if digits.startswith("91") and _is_indian_mobile(digits[2:]):
+        return digits
+    raise ValueError(
+        "Enter a 10-digit Indian mobile number, "
+        "or a complete number with country code such as +91 98123 45670."
+    )
 
 
 def whatsapp_url(phone: str, message: str) -> str:
