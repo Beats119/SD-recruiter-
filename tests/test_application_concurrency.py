@@ -94,6 +94,9 @@ def test_concurrent_duplicate_submissions_share_one_application_and_alert(
     with app.app_context():
         assert len(db.session.scalars(select(Candidate)).all()) == 1
         alerts = db.session.scalars(select(Notification)).all()
-        assert len(alerts) == 1
-        assert alerts[0].channel == "email"
+        # One school alert and one applicant acknowledgement, never two
+        # of either, despite the concurrent duplicate submissions.
+        assert len(alerts) == 2
+        assert {alert.channel for alert in alerts} == {"email"}
+        assert len({alert.idempotency_key for alert in alerts}) == 2
         db.session.remove()

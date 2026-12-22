@@ -1,12 +1,14 @@
 {% extends "base.html" %}
 
+{% block body_class %}staff{% endblock %}
+
 {% block navigation %}
-<nav class="main-nav staff-nav" aria-label="Staff navigation">
-  <a href="{{ url_for('staff.dashboard') }}">Overview</a>
-  <a href="{{ url_for('staff.vacancies') }}">Vacancies</a>
-  <a href="{{ url_for('staff.candidates') }}">Teachers</a>
-  <a href="{{ url_for('staff.notifications') }}">Messages</a>
-  <a href="{{ url_for('staff.settings') }}">Settings</a>
+<nav class="main-nav staff-nav" aria-label="Staff">
+  <a href="{{ url_for('staff.dashboard') }}"{% if request.path == url_for('staff.dashboard') %} aria-current="page"{% endif %}>Overview</a>
+  <a href="{{ url_for('staff.vacancies') }}"{% if request.path.startswith(url_for('staff.vacancies')) %} aria-current="page"{% endif %}>Vacancies</a>
+  <a href="{{ url_for('staff.candidates') }}"{% if request.path.startswith(url_for('staff.candidates')) %} aria-current="page"{% endif %}>Teachers</a>
+  <a href="{{ url_for('staff.notifications') }}"{% if request.path.startswith(url_for('staff.notifications')) %} aria-current="page"{% endif %}>Notifications</a>
+  <a href="{{ url_for('staff.settings') }}"{% if request.path == url_for('staff.settings') %} aria-current="page"{% endif %}>Settings</a>
   <form method="post" action="{{ url_for('auth.logout') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button class="nav-button" type="submit">Sign out</button>

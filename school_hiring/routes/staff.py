@@ -36,6 +36,7 @@ from ..models import (
 )
 from ..services.applications import dedupe_key_for, find_by_dedupe_key
 from ..services.candidates import change_stage, record_demo_outcome, schedule_demo
+from ..services.notifications import KIND_LABELS, notification_kind
 from ..services.school import get_settings
 from ..services.whatsapp import (
     candidate_message,
@@ -438,7 +439,7 @@ def candidate_demo_new(candidate_id: int):
         form.mode.data,
         form.details.data or "",
     )
-    flash("Demo scheduled and candidate moved to ‘Demo invited’.", "success")
+    flash("Demo scheduled. Send the details to the teacher on WhatsApp.", "success")
     return redirect(
         url_for("staff.candidate_detail", candidate_id=candidate.id) + f"#demo-{demo.id}"
     )
@@ -480,7 +481,11 @@ def notifications():
         )
     items = db.session.scalars(query).all()
     return render_template(
-        "staff/notifications.html", notifications=items, selected_status=selected_status
+        "staff/notifications.html",
+        notifications=items,
+        selected_status=selected_status,
+        kind_labels=KIND_LABELS,
+        notification_kind=notification_kind,
     )
 
 
@@ -491,7 +496,7 @@ def notification_retry(notification_id: int):
     if notification is None:
         abort(404)
     if notification.status != "failed":
-        flash("Only a failed notification can be retried from the notification center.", "error")
+        flash("Only a failed message can be tried again.", "error")
         return redirect(url_for("staff.notifications"))
     notification.status = "pending"
     notification.attempts = 0
@@ -501,7 +506,7 @@ def notification_retry(notification_id: int):
     notification.next_attempt_at = utc_now()
     notification.updated_at = utc_now()
     db.session.commit()
-    flash("Notification requeued. The existing idempotency key was preserved.", "success")
+    flash("Message queued again. It will be sent on the next delivery run.", "success")
     return redirect(url_for("staff.notifications"))
 
 

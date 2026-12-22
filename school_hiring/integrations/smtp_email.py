@@ -43,6 +43,9 @@ class SMTPEmailAdapter:
             (str(self.config.get("SMTP_FROM_NAME", "SD Public School")), from_email)
         )
         message["To"] = notification.recipient
+        reply_to = str((notification.payload or {}).get("reply_to", "")).strip()
+        if reply_to:
+            message["Reply-To"] = reply_to
         message["Subject"] = notification.subject
         message.set_content(notification.body)
 

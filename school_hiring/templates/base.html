@@ -3,31 +3,62 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Teacher vacancies and hiring at {{ school_settings.school_name }}, {{ school_settings.location }}.">
-  <meta name="theme-color" content="#173f35">
-  <title>{% block title %}Teacher hiring{% endblock %} · {{ school_settings.school_name }}</title>
+  <meta name="description" content="Teacher vacancies at {{ school_settings.school_name }}, {{ school_settings.location }}. शिक्षक रिक्तियाँ — ऑनलाइन आवेदन करें।">
+  <meta name="theme-color" content="#0b2a21">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{% block og_title %}Teacher vacancies · {{ school_settings.school_name }}{% endblock %}">
+  <meta property="og:description" content="Open teaching positions at {{ school_settings.school_name }}, {{ school_settings.location }}. Apply online or ask on WhatsApp.">
+  <title>{% block title %}Teacher vacancies{% endblock %} · {{ school_settings.school_name }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
 </head>
 <body class="{% block body_class %}{% endblock %}">
+  {# Inline SVG icon sprite: one stroke system, no icon font, no download.
+     Every icon is decorative next to a text label (aria-hidden). #}
+  <svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h15M13 5l7 7-7 7"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5M11 5l-7 7 7 7"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4 11 13M9 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12Z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/><circle cx="12" cy="10" r="2.6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5a3.5 3.5 0 0 1 0 6.6M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></symbol>
+    <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a3 3 0 0 1 6 0v2M3 13h18"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4V8h16v9h-3"/><rect x="7" y="14" width="10" height="7"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" transform="translate(2 2)"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4.5M12 17.5v.5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5V8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16ZM10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.5v5c0 4.8 3 8.4 7 10 4-1.6 7-5.2 7-10v-5L12 3Z"/><path d="m9 11.5 2.2 2.2L15.5 9"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></symbol>
+  </svg>
+
   <a class="skip-link" href="#main-content">Skip to main content</a>
-  <header class="site-header">
+  <header class="site-header no-print">
     <div class="container header-inner">
       <a class="brand" href="{{ url_for('staff.dashboard') if current_user.is_authenticated and request.path.startswith('/staff') else url_for('public.index') }}">
         <span class="brand-mark" aria-hidden="true">SD</span>
-        <span>
+        <span class="brand-text">
           <strong>{{ school_settings.school_name }}</strong>
-          <small>Teacher hiring</small>
+          <small>Teacher recruitment</small>
         </span>
       </a>
       {% block navigation %}
-      <nav class="main-nav" aria-label="Main navigation">
-        <a href="{{ url_for('public.index') }}#vacancies">Vacancies</a>
-        <a href="{{ url_for('public.privacy') }}">Privacy</a>
+      <nav class="main-nav" aria-label="Main">
+        <a href="{{ url_for('public.index') }}#vacancies">Vacancies · <span lang="hi">रिक्तियाँ</span></a>
+        <a href="{{ url_for('public.privacy') }}"{% if request.path == url_for('public.privacy') %} aria-current="page"{% endif %}>Privacy</a>
         {% if current_user.is_authenticated %}
           <a href="{{ url_for('staff.dashboard') }}">Dashboard</a>
         {% else %}
-          <a href="{{ url_for('auth.login') }}">Staff login</a>
+          <a href="{{ url_for('auth.login') }}"{% if request.path == url_for('auth.login') %} aria-current="page"{% endif %}>Staff sign in</a>
         {% endif %}
       </nav>
       {% endblock %}
@@ -36,9 +67,12 @@
 
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
-      <div class="container flash-stack" aria-live="polite">
+      <div class="container flash-stack">
         {% for category, message in messages %}
-          <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+          <div class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">
+            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-{{ 'alert' if category == 'error' else ('check' if category == 'success' else 'info') }}"></use></svg>
+            <span>{{ message }}</span>
+          </div>
         {% endfor %}
       </div>
     {% endif %}
@@ -50,10 +84,15 @@
 
   <footer class="site-footer no-print">
     <div class="container footer-inner">
-      <span>© {{ current_year }} {{ school_settings.school_name }}</span>
+      <span class="footer-school">{{ school_settings.school_name }}</span>
       <span>{{ school_settings.location }}</span>
-      <a href="{{ url_for('public.privacy') }}">Privacy &amp; data</a>
+      {% if school_settings.whatsapp_number %}
+        <a href="https://wa.me/{{ school_settings.whatsapp_number }}" target="_blank" rel="noopener noreferrer">WhatsApp the school<span class="sr-only"> (opens in a new tab)</span></a>
+      {% endif %}
+      <a href="{{ url_for('public.privacy') }}">Privacy &amp; your data</a>
+      <span>© {{ current_year }}</span>
     </div>
   </footer>
+  <p class="sr-only" role="status" data-copy-status></p>
 </body>
 </html>

@@ -90,10 +90,10 @@ def apply(public_id: str):
             contact_consent=form.contact_consent.data,
         )
         if created:
-            flash("Application received. Please save your reference number.", "success")
+            flash("आवेदन मिल गया। अपना reference number संभालकर रखें। · Application received — please save your reference number.", "success")
         else:
             flash(
-                "An application with these details already exists; no duplicate was created.",
+                "इस विवरण से आवेदन पहले से मौजूद है, इसलिए नया आवेदन नहीं बनाया गया। · An application with these details already exists, so no duplicate was created.",
                 "info",
             )
         return redirect(

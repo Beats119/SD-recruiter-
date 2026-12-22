@@ -1,20 +1,30 @@
 {% extends "staff/base.html" %}
-{% from "macros.html" import csrf_field, input with context %}
+{% from "macros.html" import csrf_field, input, icon, error_summary with context %}
 {% block title %}{{ 'Edit' if vacancy else 'Add' }} vacancy{% endblock %}
 {% block staff_content %}
-<div class="page-heading"><div><a class="back-link" href="{{ url_for('staff.vacancy_detail', vacancy_id=vacancy.id) if vacancy else url_for('staff.vacancies') }}">← Back</a><h1>{{ 'Edit vacancy' if vacancy else 'Add a teaching vacancy' }}</h1><p>Only positions marked “Open” appear on the public website.</p></div></div>
-<form method="post" class="panel form-panel stack-form">
-  {{ csrf_field(form) }}
-  <div class="form-grid">
-    {{ input(form.subject, "For example: Mathematics, English or Primary Teacher") }}
-    {{ input(form.classes, "For example: Classes 6–8 or Nursery–5") }}
-    {{ input(form.positions) }}
-    {{ input(form.status, "Use Filled or Closed to remove the position from the public site.") }}
-    {{ input(form.qualification, "For example: B.Ed. with relevant subject degree") }}
-    {{ input(form.experience, "For example: 2+ years, or Freshers welcome") }}
-    {{ input(form.salary_range, "Publish only if you are comfortable sharing it publicly.") }}
+<div class="page-heading">
+  <div>
+    <a class="back-link" href="{{ url_for('staff.vacancy_detail', vacancy_id=vacancy.id) if vacancy else url_for('staff.vacancies') }}">{{ icon("arrow-left") }}Vacancies</a>
+    <h1>{{ 'Edit vacancy' if vacancy else 'Add a teaching vacancy' }}</h1>
+    <p class="lead">Only vacancies marked “Open” appear on the public site.</p>
   </div>
-  {{ input(form.description, "Responsibilities, working days, demo process, or any other useful details.") }}
-  <div class="form-actions"><button class="button button-primary" type="submit">{{ 'Save changes' if vacancy else 'Publish vacancy' }}</button><a class="button button-secondary" href="{{ url_for('staff.vacancy_detail', vacancy_id=vacancy.id) if vacancy else url_for('staff.vacancies') }}">Cancel</a></div>
+</div>
+<form method="post" class="panel stack-form" data-pending="Saving…">
+  {{ csrf_field(form) }}
+  {{ error_summary(form, "Please check these fields") }}
+  <div class="form-grid">
+    {{ input(form.subject, "For example: Mathematics, English, Primary Teacher") }}
+    {{ input(form.classes, "For example: Classes 6–8, or Nursery–5") }}
+    {{ input(form.positions) }}
+    {{ input(form.status, "Choose Filled or Closed to take it off the public site.") }}
+    {{ input(form.qualification, "For example: B.Ed. with a degree in the subject") }}
+    {{ input(form.experience, "For example: 2+ years, or Freshers welcome") }}
+    {{ input(form.salary_range, "Leave blank if you would rather discuss it in person.") }}
+  </div>
+  {{ input(form.description, "Duties, working days, demo process — anything a teacher should know before applying.") }}
+  <div class="form-actions">
+    <button class="button button-primary" type="submit">{{ 'Save changes' if vacancy else 'Publish vacancy' }}</button>
+    <a class="button button-secondary" href="{{ url_for('staff.vacancy_detail', vacancy_id=vacancy.id) if vacancy else url_for('staff.vacancies') }}">Cancel</a>
+  </div>
 </form>
 {% endblock %}

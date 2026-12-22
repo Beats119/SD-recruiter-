@@ -1,68 +1,75 @@
 {% extends "base.html" %}
-{% from "macros.html" import csrf_field, input, whatsapp_link with context %}
+{% from "macros.html" import csrf_field, input, whatsapp_link, icon, error_summary with context %}
 {% block title %}Apply — {{ vacancy.subject }} Teacher{% endblock %}
 {% block content %}
-<section class="section application-section">
-  <div class="container application-container">
-    <a class="back-link" href="{{ url_for('public.vacancy', public_id=vacancy.public_id) }}">← Back to vacancy</a>
+<section class="section">
+  <div class="container narrow-container">
+    <a class="back-link" href="{{ url_for('public.vacancy', public_id=vacancy.public_id) }}">{{ icon("arrow-left") }}<span lang="hi">रिक्ति पर वापस</span> · Back to vacancy</a>
     <div class="application-heading">
-      <p class="eyebrow">Teacher application · {{ settings.school_name }}</p>
-      <h1>Apply for {{ vacancy.subject }} Teacher</h1>
-      <p class="hindi-lead">इस पद के लिए अपना विवरण भरें। हम आपके आवेदन की समीक्षा करेंगे।</p>
-      <p>Complete the short form below. Your application goes directly into the school’s private hiring register.</p>
-    </div>
-
-    <div class="application-steps" aria-label="Application progress">
-      <span class="active"><strong>1</strong> Your details</span>
-      <span><strong>2</strong> School review</span>
-      <span><strong>3</strong> Demo &amp; decision</span>
+      <h1><span lang="hi">आवेदन करें</span> · Apply for {{ vacancy.subject }} Teacher</h1>
+      <p class="hindi-lead" lang="hi">{{ vacancy.classes }} · {{ settings.school_name }}, {{ settings.location }}</p>
+      <p><span lang="hi">नीचे अपना विवरण भरें। आपका आवेदन सीधे विद्यालय के private hiring register में जाएगा — केवल विद्यालय स्टाफ उसे देख सकता है।</span></p>
     </div>
 
     <div class="application-layout">
-      <form method="post" class="panel form-panel stack-form application-form" novalidate>
+      <form method="post" class="panel stack-form" novalidate data-pending="भेजा जा रहा है… · Sending…">
         {{ csrf_field(form) }}
-        <div class="form-grid">
-          {{ input(form.name, "Enter your name as you would like the school to address you.") }}
-          {{ input(form.phone, "Include country code. For India: 91 followed by your 10-digit mobile number.") }}
-          {{ input(form.qualification) }}
-          {{ input(form.experience, "For example: 3 years, or Fresher") }}
-        </div>
-        {{ input(form.email, "Optional. Useful if you prefer email updates.") }}
-        {{ input(form.message, "Optional. Tell the school which classes you can teach and when you are available for a demo.") }}
+        {{ error_summary(form, "कुछ जानकारी बाकी है · Please check these fields") }}
+        {{ input(form.name) }}
+        {{ input(form.phone, "सिर्फ़ अपना 10-digit मोबाइल नंबर लिखें। · Your 10-digit Indian mobile number is enough.") }}
+        {{ input(form.qualification, "उदाहरण: B.Ed., D.El.Ed., M.Sc. · For example: B.Ed., D.El.Ed., M.Sc.") }}
+        {{ input(form.experience, "उदाहरण: 3 साल, या Fresher · For example: 3 years, or Fresher") }}
+        {{ input(form.email, "अगर आप email पर जानकारी चाहते हैं तो लिखें। · Only if you want updates by email.") }}
+        {{ input(form.message, "आप कौन-सी कक्षाएँ पढ़ा सकते हैं और demo के लिए कब उपलब्ध हैं? · Which classes can you teach, and when are you free for a demo?") }}
         <div class="honeypot" aria-hidden="true">
           <label for="{{ form.website.id }}">Leave this field empty</label>
-          {{ form.website(class_="input", tabindex="-1", autocomplete="off") }}
+          {{ form.website(tabindex="-1", autocomplete="off") }}
         </div>
         <div class="form-field checkbox-field{% if form.contact_consent.errors %} has-error{% endif %}">
-          {{ form.contact_consent() }} {{ form.contact_consent.label }}
-          {% for error in form.contact_consent.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+          <div class="checkbox-row">
+            {% if form.contact_consent.errors %}{{ form.contact_consent(aria_invalid="true", aria_describedby="contact_consent-error") }}{% else %}{{ form.contact_consent() }}{% endif %}
+            <label for="{{ form.contact_consent.id }}">
+              <span lang="hi">मैं सहमत हूँ कि {{ settings.school_name }} इस आवेदन के बारे में मुझसे संपर्क कर सकता है।</span><br>
+              I agree that {{ settings.school_name }} may contact me about this application.
+            </label>
+          </div>
+          {% for error in form.contact_consent.errors %}
+            <p class="field-error" id="contact_consent-error">{{ icon("alert") }}<span>{{ error }}</span></p>
+          {% endfor %}
         </div>
-        {% for error in form.website.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
-        <button class="button button-primary button-large button-full" type="submit">Submit application <span aria-hidden="true">→</span></button>
-        <p class="small-print">By submitting, you send these details to {{ settings.school_name }} for recruitment. Please read the <a href="{{ url_for('public.privacy') }}">privacy notice</a>. Submitting does not guarantee shortlisting or selection.</p>
+        {% for error in form.website.errors %}<p class="field-error" role="alert">{{ icon("alert") }}<span>{{ error }}</span></p>{% endfor %}
+        <button class="button button-primary button-large button-full" type="submit"><span><span lang="hi">आवेदन भेजें</span> · Submit application</span>{{ icon("arrow-right") }}</button>
+        <p class="small-print">
+          <span lang="hi">आवेदन भेजने पर आपका विवरण भर्ती के लिए {{ settings.school_name }} को जाता है।</span>
+          <a href="{{ url_for('public.privacy') }}"><span lang="hi">आपकी जानकारी कैसे उपयोग होती है</span> · Privacy notice</a>
+        </p>
       </form>
 
       <aside class="stack-sections">
         <section class="panel vacancy-summary">
-          <p class="eyebrow">You are applying for</p>
           <h2>{{ vacancy.subject }} Teacher</h2>
           <dl class="detail-list">
-            <div><dt>Classes</dt><dd>{{ vacancy.classes }}</dd></div>
-            <div><dt>Positions</dt><dd>{{ vacancy.positions }}</dd></div>
-            {% if vacancy.qualification %}<div><dt>Requirement</dt><dd>{{ vacancy.qualification }}</dd></div>{% endif %}
-            <div><dt>Location</dt><dd>{{ settings.location }}</dd></div>
+            <div><dt><span lang="hi">कक्षाएँ</span> · Classes</dt><dd>{{ vacancy.classes }}</dd></div>
+            <div><dt><span lang="hi">पद</span> · Positions</dt><dd>{{ vacancy.positions }}</dd></div>
+            {% if vacancy.qualification %}<div><dt><span lang="hi">योग्यता</span> · Requirement</dt><dd>{{ vacancy.qualification }}</dd></div>{% endif %}
+            <div><dt><span lang="hi">स्थान</span> · Location</dt><dd>{{ settings.location }}</dd></div>
           </dl>
         </section>
         <section class="panel">
-          <h2>Prefer WhatsApp?</h2>
-          <p>You can ask a question or send your details in a prepared WhatsApp message instead.</p>
-          {{ whatsapp_link(whatsapp_url, 'Ask on WhatsApp') }}
-          <p class="small-print">WhatsApp opens separately. Nothing is sent until you review and press Send.</p>
+          <h2><span lang="hi">आगे क्या होगा?</span> · What happens next?</h2>
+          <ol class="numbered-steps">
+            <li><span lang="hi">विद्यालय आपकी योग्यता और अनुभव देखेगा।</span></li>
+            <li><span lang="hi">चुने जाने पर demo की तारीख़ और समय आपको भेजा जाएगा।</span></li>
+            <li><span lang="hi">Demo के बाद विद्यालय आपको निर्णय बताएगा।</span></li>
+          </ol>
         </section>
-        <section class="panel notice">
-          <strong>What happens next?</strong>
-          <p>The school reviews your details. If shortlisted, staff will contact you with demo instructions. Please keep your reference number after submitting.</p>
-        </section>
+        {% if whatsapp_url %}
+          <section class="panel">
+            <h2><span lang="hi">पहले कुछ पूछना है?</span></h2>
+            <p lang="hi">आवेदन से पहले सवाल हो तो WhatsApp पर पूछ लें।</p>
+            <div class="button-stack">{{ whatsapp_link(whatsapp_url, 'WhatsApp पर पूछें · Ask on WhatsApp', full=true) }}</div>
+          </section>
+        {% endif %}
       </aside>
     </div>
   </div>

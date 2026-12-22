@@ -1,19 +1,22 @@
 {% extends "base.html" %}
-{% from "macros.html" import csrf_field, input with context %}
+{% from "macros.html" import csrf_field, input, icon, error_summary with context %}
 {% block title %}Staff sign in{% endblock %}
 {% block content %}
 <section class="section login-section">
   <div class="login-card">
-    <p class="eyebrow">Private staff area</p>
-    <h1>Welcome back</h1>
-    <p>Sign in to manage vacancies, teacher applications and demos.</p>
-    <form method="post" class="stack-form">
+    <span class="brand-mark" aria-hidden="true">SD</span>
+    <div>
+      <h1>Staff sign in</h1>
+      <p class="small-print"><span lang="hi">केवल विद्यालय स्टाफ के लिए।</span> For {{ school_settings.school_name }} staff only.</p>
+    </div>
+    <form method="post" class="stack-form" data-pending="Signing in…">
       {{ csrf_field(form) }}
-      {{ input(form.email, "Use the email given to you by the school administrator.") }}
+      {{ error_summary(form, "Please check these fields") }}
+      {{ input(form.email) }}
       {{ input(form.password) }}
-      <button class="button button-primary button-full" type="submit">Sign in securely</button>
+      <button class="button button-primary button-large button-full" type="submit">Sign in {{ icon("arrow-right") }}</button>
     </form>
-    <p class="small-print">Authorized school staff only. Candidate information is private. Do not share your password.</p>
+    <p class="small-print">Teacher information here is private. Do not share your password, and sign out on shared devices.</p>
   </div>
 </section>
 {% endblock %}

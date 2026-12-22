@@ -74,7 +74,7 @@ Commit each notification independently: sent + provider ID, or error + backoff
 Fifth failure → failed; staff may inspect/retry from notification center
 ```
 
-Outbox idempotency keys use `application:{candidate.public_id}:school-{channel}`. Provider adapters raise a common delivery error; unexpected adapter errors are contained per notification. `dispatch_pending(limit=20)` performs bounded work. No provider acceptance is represented as proof of reading.
+Outbox idempotency keys use `application:{candidate.public_id}:school-{channel}` for school alerts, `application:{candidate.public_id}:applicant-ack-email` for the applicant acknowledgement, and `demo:{demo_id}:applicant-invite-email:{time}:{mode}` for demo invites, so rescheduling sends an updated invite while duplicate submissions and unrelated edits send nothing. Notification `payload.kind` (`school_alert`, `application_ack`, `demo_invite`) distinguishes rows in staff history without a schema change; applicant emails carry a `reply_to` payload when the school contact email is set. Provider adapters raise a common delivery error; unexpected adapter errors are contained per notification. `dispatch_pending(limit=20)` performs bounded work. No provider acceptance is represented as proof of reading.
 
 ### Staff hiring workflow
 

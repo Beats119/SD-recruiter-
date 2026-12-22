@@ -1,32 +1,33 @@
 {% extends "base.html" %}
-{% from "macros.html" import whatsapp_link with context %}
+{% from "macros.html" import whatsapp_link, icon with context %}
 {% block title %}Application received{% endblock %}
 {% block content %}
-<section class="section confirmation-section">
-  <div class="container confirmation-container">
+<section class="section">
+  <div class="container prose">
     <div class="panel confirmation-card">
-      <span class="confirmation-icon" aria-hidden="true">✓</span>
-      <p class="eyebrow">Application submitted</p>
-      <h1>Thank you, teacher.</h1>
-      <p class="hindi-lead">आपका आवेदन SD Public School को मिल गया है।</p>
-      <p>Your application for <strong>{{ candidate.vacancy.subject }} Teacher — {{ candidate.vacancy.classes }}</strong> is now in the school’s private hiring register.</p>
+      <span class="confirmation-medallion">{{ icon("check") }}</span>
+      <div>
+        <h1><span lang="hi">धन्यवाद!</span> Application received</h1>
+        <p class="hindi-lead" lang="hi">आपका आवेदन {{ school_settings.school_name }} को मिल गया है।</p>
+      </div>
+      <p><strong>{{ candidate.vacancy.subject }} Teacher — {{ candidate.vacancy.classes }}</strong></p>
       <div class="reference-box">
-        <span>Your application reference</span>
-        <strong>{{ candidate.reference }}</strong>
-        <small>Save this reference for future communication with the school.</small>
+        <span><span lang="hi">आपका application reference</span> · Save this number</span>
+        <strong id="application-reference">{{ candidate.reference }}</strong>
+        <button class="button button-secondary" type="button" data-copy-target="#application-reference" data-copied-label="Copied · कॉपी हो गया">{{ icon("copy") }}<span><span lang="hi">Reference कॉपी करें</span> · Copy reference</span></button>
       </div>
       <div class="confirmation-next">
-        <h2>What happens next?</h2>
-        <ol>
-          <li>The school reviews your qualification and experience.</li>
-          <li>If shortlisted, staff will contact you using the details you provided.</li>
-          <li>Shortlisted teachers receive demo date, time and venue details.</li>
+        <h2><span lang="hi">आगे क्या होगा?</span> · What happens next?</h2>
+        <ol class="numbered-steps">
+          <li><span><span lang="hi">विद्यालय आपकी योग्यता और अनुभव देखेगा।</span> The school reviews your qualification and experience.</span></li>
+          <li><span><span lang="hi">चुने जाने पर हम आपके दिए नंबर पर संपर्क करेंगे।</span> If shortlisted, we contact you on the number you gave.</span></li>
+          <li><span><span lang="hi">Demo की तारीख़, समय और स्थान आपको भेजा जाएगा।</span> You receive the demo date, time and venue.</span></li>
         </ol>
       </div>
-      <p class="small-print">Submission does not guarantee shortlisting or selection. Please do not submit the same application repeatedly.</p>
-      <div class="button-row confirmation-actions">
-        {{ whatsapp_link(whatsapp_url, 'Ask on WhatsApp') }}
-        <a class="button button-secondary" href="{{ url_for('public.index') }}#vacancies">View other vacancies</a>
+      <p class="small-print"><span lang="hi">कृपया वही आवेदन बार-बार न भेजें। सवाल हो तो अपना reference बताकर पूछें।</span> Please do not submit the same application again — quote your reference if you ask us anything.</p>
+      <div class="button-row">
+        {{ whatsapp_link(whatsapp_url, 'WhatsApp पर पूछें · Ask on WhatsApp') }}
+        <a class="button button-secondary" href="{{ url_for('public.index') }}#vacancies"><span><span lang="hi">अन्य रिक्तियाँ</span> · Other vacancies</span></a>
       </div>
     </div>
   </div>

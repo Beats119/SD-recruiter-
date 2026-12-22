@@ -1,14 +1,54 @@
+{% macro icon(name) %}<svg class="icon" aria-hidden="true" focusable="false"><use href="#i-{{ name }}"></use></svg>{% endmacro %}
+
 {% macro csrf_field(form) %}
   {% if form.csrf_token is defined %}{{ form.csrf_token() }}{% endif %}
 {% endmacro %}
 
-{% macro input(field, help_text="") %}
+{# One field pattern everywhere (GOV.UK order): label, hint, error, control.
+   Help and errors are wired to the control with aria-describedby; the
+   control carries aria-invalid only after a failed submit. id_prefix keeps
+   IDs unique when the same form class renders several times on one page. #}
+{% macro input(field, help_text="", id_prefix="") %}
+  {% set field_id = (id_prefix ~ "-" ~ field.id) if id_prefix else field.id %}
+  {% set described = [] %}
+  {% if help_text %}{% set _ = described.append(field_id ~ "-help") %}{% endif %}
+  {% for error in field.errors %}{% set _ = described.append(field_id ~ "-error-" ~ loop.index) %}{% endfor %}
   <div class="form-field{% if field.errors %} has-error{% endif %}">
-    {{ field.label }}
-    {{ field(class_="input") }}
-    {% if help_text %}<p class="field-help">{{ help_text }}</p>{% endif %}
-    {% for error in field.errors %}<p class="field-error" role="alert">{{ error }}</p>{% endfor %}
+    {{ field.label(for=field_id) }}
+    {% if help_text %}<p class="field-help" id="{{ field_id }}-help">{{ help_text }}</p>{% endif %}
+    {% for error in field.errors %}
+      <p class="field-error" id="{{ field_id }}-error-{{ loop.index }}">{{ icon("alert") }}<span>{{ error }}</span></p>
+    {% endfor %}
+    {# WTForms turns aria_describedby into aria-describedby; branch so the
+       attributes are absent (not empty) when they do not apply. #}
+    {% if described and field.errors %}
+      {{ field(class_="input", id=field_id, aria_describedby=described|join(" "), aria_invalid="true") }}
+    {% elif described %}
+      {{ field(class_="input", id=field_id, aria_describedby=described|join(" ")) }}
+    {% elif field.errors %}
+      {{ field(class_="input", id=field_id, aria_invalid="true") }}
+    {% else %}
+      {{ field(class_="input", id=field_id) }}
+    {% endif %}
   </div>
+{% endmacro %}
+
+{# Error summary: every problem listed once at the top, linked to its field. #}
+{% macro error_summary(form, heading) %}
+  {% if form.errors %}
+    <div class="error-summary" role="alert" tabindex="-1">
+      <h2>{{ heading }}</h2>
+      <ul>
+        {% for field_name, errors in form.errors.items() %}
+          {% if form[field_name] is defined %}
+            {% for error in errors %}
+              <li><a href="#{{ form[field_name].id }}">{{ form[field_name].label.text }} — {{ error }}</a></li>
+            {% endfor %}
+          {% endif %}
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
 {% endmacro %}
 
 {% macro stage_badge(stage) %}
@@ -19,10 +59,11 @@
   <span class="badge vacancy-{{ status }}">{{ vacancy_status_labels.get(status, status|title) }}</span>
 {% endmacro %}
 
-{% macro whatsapp_link(url, label) %}
+{# WhatsApp is an alternative, never a dead end: with no school number set
+   the button simply does not appear, and the form remains the way in.
+   Internal setup state is never shown to teachers. #}
+{% macro whatsapp_link(url, label, full=false) %}
   {% if url %}
-    <a class="button button-whatsapp" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} <span aria-hidden="true">↗</span></a>
-  {% else %}
-    <button class="button button-secondary" type="button" disabled>{{ label }} — setup pending</button>
+    <a class="button button-whatsapp{% if full %} button-full{% endif %}" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ icon("chat") }}{{ label }}<span class="sr-only"> (opens in a new tab)</span></a>
   {% endif %}
 {% endmacro %}

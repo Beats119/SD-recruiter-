@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 
 from ..extensions import db
 from ..models import CANDIDATE_STAGES, DEMO_OUTCOMES, Candidate, Demo, utc_now
+from .notifications import queue_demo_invite
 
 
 class WorkflowError(ValueError):
@@ -47,7 +48,15 @@ def schedule_demo(
     candidate.stage = "demo_invited"
     candidate.updated_at = utc_now()
     db.session.add(demo)
-    db.session.commit()
+    try:
+        db.session.flush()  # Assign demo ID for the invite idempotency key.
+        # Applicant invite shares the transaction: a queueing failure
+        # rolls the demo back rather than inviting nobody silently.
+        queue_demo_invite(candidate, demo)
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        raise
     return demo
 
 

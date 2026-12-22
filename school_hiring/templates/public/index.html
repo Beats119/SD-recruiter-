@@ -1,26 +1,35 @@
 {% extends "base.html" %}
-{% from "macros.html" import vacancy_badge, whatsapp_link with context %}
+{% from "macros.html" import vacancy_badge, whatsapp_link, icon with context %}
 {% block title %}Teaching vacancies{% endblock %}
 
 {% block content %}
 <section class="hero">
   <div class="container hero-grid">
     <div>
-      <p class="eyebrow">Teacher recruitment · {{ settings.location }}</p>
-      <h1>Help our students learn.<br><span>Grow with our school.</span></h1>
-      <p class="hindi-lead">एसडी पब्लिक स्कूल में योग्य एवं समर्पित शिक्षकों का स्वागत है।</p>
+      <p class="kicker">{{ settings.location }}</p>
+      <h1>Teach where you are <span class="accent-word">respected.</span></h1>
+      <p class="hindi-lead" lang="hi">{{ settings.school_name }} में योग्य शिक्षकों का स्वागत है। अपने विषय की रिक्ति चुनें और ऑनलाइन आवेदन करें।</p>
       <p class="hero-copy">{{ settings.about }}</p>
       <div class="button-row">
-        <a class="button button-primary" href="#vacancies">View open vacancies</a>
-        {{ whatsapp_link('https://wa.me/' ~ settings.whatsapp_number if settings.whatsapp_number else none, 'Contact school on WhatsApp') }}
+        <a class="button button-accent" href="#vacancies">{{ icon("book") }}<span><span lang="hi">रिक्तियाँ देखें</span> · View vacancies</span></a>
+        {{ whatsapp_link('https://wa.me/' ~ settings.whatsapp_number if settings.whatsapp_number else none, 'WhatsApp पर पूछें · Ask on WhatsApp') }}
       </div>
     </div>
-    <aside class="hero-card" aria-label="Application steps">
-      <p class="eyebrow">Simple application</p>
+    <aside class="hero-card" aria-label="How applying works">
+      <h2><span lang="hi">आवेदन कैसे करें</span> · How to apply</h2>
       <ol class="step-list">
-        <li><span>1</span><div><strong>Choose a subject</strong><p>Open a vacancy that matches your qualification.</p></div></li>
-        <li><span>2</span><div><strong>Send WhatsApp</strong><p>Add your name, qualification and experience to the prepared message.</p></div></li>
-        <li><span>3</span><div><strong>Attend a demo</strong><p>If shortlisted, the school will contact you with demo details.</p></div></li>
+        <li><span class="step-num" aria-hidden="true">1</span><div>
+          <strong><span lang="hi">अपना विषय चुनें</span> · Choose your subject</strong>
+          <p lang="hi">जिस पद के लिए आपकी योग्यता है, उसे खोलें।</p>
+        </div></li>
+        <li><span class="step-num" aria-hidden="true">2</span><div>
+          <strong><span lang="hi">छोटा फॉर्म भरें</span> · Fill the short form</strong>
+          <p lang="hi">नाम, मोबाइल नंबर और योग्यता — बस इतना ही चाहिए।</p>
+        </div></li>
+        <li><span class="step-num" aria-hidden="true">3</span><div>
+          <strong><span lang="hi">डेमो के लिए बुलावा</span> · Demo invitation</strong>
+          <p lang="hi">चुने जाने पर विद्यालय आपको demo की जानकारी भेजेगा।</p>
+        </div></li>
       </ol>
     </aside>
   </div>
@@ -30,11 +39,10 @@
   <div class="container">
     <div class="section-heading">
       <div>
-        <p class="eyebrow">Current opportunities</p>
-        <h2>Open teaching vacancies</h2>
-        <p>शिक्षक रिक्तियाँ · Select a vacancy for full details and WhatsApp application.</p>
+        <h2><span lang="hi">खुली शिक्षक रिक्तियाँ</span> · Open teaching vacancies</h2>
+        <p lang="hi">पूरी जानकारी और आवेदन के लिए रिक्ति खोलें।</p>
       </div>
-      {% if vacancies %}<span class="count-pill">{{ vacancies|length }} open</span>{% endif %}
+      {% if vacancies %}<span class="count-pill">{{ vacancies|length }} open · <span lang="hi">खुली</span></span>{% endif %}
     </div>
 
     {% if vacancies %}
@@ -42,42 +50,43 @@
         {% for vacancy in vacancies %}
           <article class="vacancy-card">
             <div class="card-topline">
-              <span class="subject-icon" aria-hidden="true">{{ vacancy.subject[0]|upper }}</span>
+              <span class="subject-tile" aria-hidden="true">{{ vacancy.subject[0]|upper }}</span>
               {{ vacancy_badge(vacancy.status) }}
             </div>
-            <h3>{{ vacancy.subject }} Teacher</h3>
-            <p class="vacancy-classes">{{ vacancy.classes }}</p>
+            <div>
+              <h3>{{ vacancy.subject }} Teacher</h3>
+              <p class="vacancy-classes">{{ vacancy.classes }}</p>
+            </div>
             <dl class="compact-details">
-              {% if vacancy.qualification %}<div><dt>Qualification</dt><dd>{{ vacancy.qualification }}</dd></div>{% endif %}
-              {% if vacancy.experience %}<div><dt>Experience</dt><dd>{{ vacancy.experience }}</dd></div>{% endif %}
-              {% if vacancy.salary_range %}<div><dt>Salary</dt><dd>{{ vacancy.salary_range }}</dd></div>{% endif %}
+              {% if vacancy.qualification %}<div><dt><span lang="hi">योग्यता</span> · Qualification</dt><dd>{{ vacancy.qualification }}</dd></div>{% endif %}
+              {% if vacancy.experience %}<div><dt><span lang="hi">अनुभव</span> · Experience</dt><dd>{{ vacancy.experience }}</dd></div>{% endif %}
+              {% if vacancy.salary_range %}<div><dt><span lang="hi">वेतन</span> · Salary</dt><dd>{{ vacancy.salary_range }}</dd></div>{% endif %}
             </dl>
             <div class="card-footer">
-              <span>{{ vacancy.positions }} position{% if vacancy.positions != 1 %}s{% endif %}</span>
-              <a class="text-link" href="{{ url_for('public.vacancy', public_id=vacancy.public_id) }}">View &amp; apply <span aria-hidden="true">→</span></a>
+              <span class="positions">{{ icon("users") }}{{ vacancy.positions }} position{% if vacancy.positions != 1 %}s{% endif %} · <span lang="hi">पद</span></span>
+              <a class="text-link" href="{{ url_for('public.vacancy', public_id=vacancy.public_id) }}"><span lang="hi">देखें और आवेदन करें</span> · View &amp; apply {{ icon("arrow-right") }}</a>
             </div>
           </article>
         {% endfor %}
       </div>
     {% else %}
-      <div class="empty-state">
-        <span class="empty-icon" aria-hidden="true">✓</span>
+      <div class="panel empty-state">
+        <span class="empty-medallion">{{ icon("book") }}</span>
         <h3>No open vacancies right now</h3>
-        <p>फिलहाल कोई रिक्ति उपलब्ध नहीं है। Please check back later or contact the school on WhatsApp.</p>
-        {{ whatsapp_link('https://wa.me/' ~ settings.whatsapp_number if settings.whatsapp_number else none, 'Ask about future openings') }}
+        <p lang="hi">फिलहाल कोई रिक्ति खुली नहीं है। नई रिक्ति के लिए कुछ समय बाद फिर देखें।</p>
+        {{ whatsapp_link('https://wa.me/' ~ settings.whatsapp_number if settings.whatsapp_number else none, 'आगे की रिक्तियों के बारे में पूछें · Ask about future openings') }}
       </div>
     {% endif %}
-  </div>
-</section>
 
-<section class="section section-tinted">
-  <div class="container info-grid">
-    <div><p class="eyebrow">For teachers</p><h2>What to include in your message</h2></div>
-    <div class="check-list">
-      <p>✓ &nbsp; Your full name and WhatsApp number</p>
-      <p>✓ &nbsp; Subject and classes you can teach</p>
-      <p>✓ &nbsp; Qualification and teaching experience</p>
-      <p>✓ &nbsp; When you are available for a short demo</p>
+    <div class="help-strip">
+      <div>
+        <h2><span lang="hi">कोई सवाल है?</span> · Questions?</h2>
+        <p><span lang="hi">आवेदन से पहले कुछ पूछना हो तो विद्यालय से संपर्क करें। आपकी जानकारी केवल भर्ती के लिए उपयोग होती है।</span></p>
+      </div>
+      <div class="button-row">
+        {{ whatsapp_link('https://wa.me/' ~ settings.whatsapp_number if settings.whatsapp_number else none, 'WhatsApp पर पूछें · Ask on WhatsApp') }}
+        <a class="button button-secondary" href="{{ url_for('public.privacy') }}">{{ icon("shield") }}<span><span lang="hi">आपकी जानकारी</span> · Privacy</span></a>
+      </div>
     </div>
   </div>
 </section>

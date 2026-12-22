@@ -1,28 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Privacy & data{% endblock %}
+{% block title %}Privacy &amp; your data{% endblock %}
 {% block content %}
 <section class="section">
-  <div class="container narrow-container prose">
-    <p class="eyebrow">Clear and limited data use</p>
-    <h1>Privacy &amp; teacher data</h1>
-    <p class="hindi-lead">आपकी जानकारी का उपयोग केवल शिक्षक भर्ती के लिए किया जाता है।</p>
+  <div class="container prose">
+    <h1><span lang="hi">आपकी जानकारी</span> · Privacy &amp; teacher data</h1>
+    <div class="hindi-block" lang="hi">
+      <p><strong>संक्षेप में:</strong> आपकी जानकारी केवल शिक्षक भर्ती के लिए उपयोग होती है। आपका नाम, मोबाइल नंबर और योग्यता विद्यालय के private register में रहते हैं, जिन्हें केवल विद्यालय स्टाफ देख सकता है। आपकी जानकारी किसी को बेची या सार्वजनिक नहीं की जाती।</p>
+    </div>
+    <p><strong>In short:</strong> your information is used only for teacher hiring at {{ settings.school_name }}. It is kept in a private hiring register that only school staff can see, and it is never sold or published.</p>
 
-    <h2>What the application form collects</h2>
-    <p>When you submit an application form, the school saves your name, phone number, optional email, qualification, experience, message, chosen vacancy, contact consent and application time in a <strong>private hiring register</strong>. The confirmation page shows an application reference. CV upload is not part of the current release.</p>
-    <p>When you tap a WhatsApp button instead, WhatsApp opens in a separate app or tab. Nothing is sent through that button until you review and press Send there.</p>
+    <h2><span lang="hi">फॉर्म क्या जानकारी लेता है</span> · What the form collects</h2>
+    <p lang="hi">आवेदन फॉर्म में आपका नाम, मोबाइल नंबर, योग्यता, अनुभव, संदेश (यदि आप लिखें), email (यदि आप दें), चुनी हुई रिक्ति और आवेदन का समय सहेजा जाता है। आवेदन के बाद आपको एक reference number मिलता है। फॉर्म में CV upload नहीं होता — यदि विद्यालय को CV चाहिए होगा तो वह आपसे सीधे माँगेगा।</p>
+    <p>When you submit the application form, the school saves your name, phone number, qualification, experience, your message and email if you give them, the vacancy you chose, your contact consent, and the time of application, in a <strong>private hiring register</strong>. The confirmation page shows only your application reference. There is no CV upload — if the school needs your CV, it will ask you directly.</p>
+    <p lang="hi">यदि आप WhatsApp बटन दबाते हैं, तो WhatsApp अलग से खुलता है। Message तभी जाता है जब आप वहाँ Send दबाते हैं।</p>
+    <p>If you tap a WhatsApp button instead, WhatsApp opens separately and nothing is sent until you review the message and press Send there.</p>
 
-    <h2>How the school uses the information</h2>
-    <p>Authorized staff use the information to review your application, contact you, arrange a demo and record a recruitment decision. Staff may also add details you share during a direct conversation. They should collect only information needed for recruitment.</p>
-    <p>Application-related email or WhatsApp notifications are used only through communication providers enabled by the school. Staff can see available delivery status. A notification being sent does not mean it was read. A provider outage does not delete an application already saved in the register.</p>
+    <h2><span lang="hi">जानकारी का उपयोग</span> · How the school uses it</h2>
+    <p lang="hi">विद्यालय स्टाफ आपकी जानकारी आवेदन देखने, आपसे संपर्क करने, demo तय करने और भर्ती का निर्णय दर्ज करने के लिए उपयोग करता है। आवेदन मिलने पर विद्यालय को email या WhatsApp से सूचना मिल सकती है, और यदि आपने email दिया है तो आपको आवेदन मिलने की पुष्टि और demo का निमंत्रण email से भेजा जा सकता है।</p>
+    <p>Authorised staff use the information to review your application, contact you, arrange a demo, and record the hiring decision. When you apply, the school may receive an email or WhatsApp alert; if you gave an email address, you may receive an acknowledgement and a demo invitation by email. A message being sent does not mean it was read.</p>
 
-    <h2>Who can see the register</h2>
-    <p>Candidate notes, phone numbers, messages and demo feedback are visible only after staff sign in. They are not shown on public vacancy pages, posters or confirmations. Public confirmations show only the application reference and vacancy details.</p>
+    <h2><span lang="hi">कौन देख सकता है</span> · Who can see it</h2>
+    <p lang="hi">आपका मोबाइल नंबर, संदेश और demo पर टिप्पणी केवल sign-in किए हुए विद्यालय स्टाफ को दिखती है। ये सार्वजनिक रिक्ति पृष्ठ, पोस्टर या confirmation पर कभी नहीं दिखते।</p>
+    <p>Phone numbers, messages, staff notes and demo feedback are visible only to signed-in school staff. They never appear on public vacancy pages, posters, or confirmations.</p>
 
-    <h2>Corrections and deletion</h2>
-    <p>To ask about your information, request a correction, or request deletion when it is no longer needed for hiring, contact {{ settings.school_name }} at {{ settings.location }}{% if settings.whatsapp_number %} or WhatsApp <a href="https://wa.me/{{ settings.whatsapp_number }}" target="_blank" rel="noopener noreferrer">+{{ settings.whatsapp_number }}</a>{% endif %}.</p>
-
-    <h2>CVs and automated messaging</h2>
-    <p>CV upload is not part of the current release. Automated email and official WhatsApp messaging require separate provider setup and, where required, your opt-in. If those features change, this notice and the consent choices will be updated.</p>
+    <h2><span lang="hi">सुधार या जानकारी हटवाना</span> · Corrections and deletion</h2>
+    <p lang="hi">अपनी जानकारी के बारे में पूछने, सुधार करवाने, या भर्ती के बाद जानकारी हटवाने के लिए विद्यालय से संपर्क करें।</p>
+    <p>To ask about your information, correct it, or have it deleted when it is no longer needed for hiring, contact {{ settings.school_name }} at {{ settings.location }}{% if settings.whatsapp_number %} or on WhatsApp at <a href="https://wa.me/{{ settings.whatsapp_number }}" target="_blank" rel="noopener noreferrer">+{{ settings.whatsapp_number }}<span class="sr-only"> (opens in a new tab)</span></a>{% endif %}.</p>
   </div>
 </section>
 {% endblock %}

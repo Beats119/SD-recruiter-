@@ -27,7 +27,7 @@ def normalize_phone(value: str | None, *, allow_blank: bool = False) -> str:
 
     raw = (value or "").strip()
     if raw and not re.fullmatch(r"[0-9+().\-\s]+", raw):
-        raise ValueError("Use only digits, spaces, and phone punctuation such as + or -.")
+        raise ValueError("सिर्फ़ अंक लिखें, जैसे 98123 45670 · Use only digits, spaces, and + or -.")
     digits = re.sub(r"\D", "", raw)
     explicit_country_code = raw.startswith("+")
     if digits.startswith("00"):
@@ -38,10 +38,11 @@ def normalize_phone(value: str | None, *, allow_blank: bool = False) -> str:
     if explicit_country_code:
         if digits.startswith("91") and not _is_indian_mobile(digits[2:]):
             raise ValueError(
-                "Enter a valid 10-digit Indian mobile number after +91."
+                "सही 10-digit मोबाइल नंबर लिखें। · Enter a valid 10-digit Indian mobile number after +91."
             )
         if not 8 <= len(digits) <= 15 or digits.startswith("0"):
             raise ValueError(
+                "पूरा नंबर country code के साथ लिखें, जैसे +91 98123 45670 · "
                 "Enter a complete phone number with country code, "
                 "for example +91 98123 45670."
             )
@@ -53,6 +54,7 @@ def normalize_phone(value: str | None, *, allow_blank: bool = False) -> str:
     if digits.startswith("91") and _is_indian_mobile(digits[2:]):
         return digits
     raise ValueError(
+        "सही 10-digit मोबाइल नंबर लिखें, जैसे 98123 45670 · "
         "Enter a 10-digit Indian mobile number, "
         "or a complete number with country code such as +91 98123 45670."
     )

@@ -32,6 +32,11 @@ from .models import (
 )
 from .services.whatsapp import normalize_phone
 
+# The public form speaks Hindi first, English second — including its errors.
+REQUIRED = "यह जानकारी भरें। · This field is required."
+TOO_LONG = "यह बहुत लंबा है, कृपया छोटा लिखें। · This is too long; please shorten it."
+BAD_EMAIL = "सही email पता लिखें, जैसे name@example.com · Enter a valid email address."
+
 
 def choices(mapping: dict[str, str]) -> list[SelectChoice]:
     return [SelectChoice(value, label) for value, label in mapping.items()]
@@ -39,9 +44,11 @@ def choices(mapping: dict[str, str]) -> list[SelectChoice]:
 
 class LoginForm(FlaskForm):
     email = EmailField(
-        "Email", validators=[DataRequired(), Email(), Length(max=255)]
+        "Email",
+        validators=[DataRequired(), Email(), Length(max=255)],
+        render_kw={"autocomplete": "username", "inputmode": "email"},
     )
-    password = PasswordField("Password", validators=[DataRequired(), Length(max=256)])
+    password = PasswordField("Password", validators=[DataRequired(), Length(max=256)], render_kw={"autocomplete": "current-password"})
 
 
 class VacancyForm(FlaskForm):
@@ -50,7 +57,9 @@ class VacancyForm(FlaskForm):
         "Classes / grades", validators=[DataRequired(), Length(max=160)]
     )
     positions = IntegerField(
-        "Number of positions", validators=[DataRequired(), NumberRange(1, 100)]
+        "Number of positions",
+        validators=[DataRequired(), NumberRange(1, 100)],
+        render_kw={"inputmode": "numeric", "min": "1", "max": "100"},
     )
     qualification = StringField(
         "Required qualification", validators=[Optional(), Length(max=255)]
@@ -70,28 +79,52 @@ class VacancyForm(FlaskForm):
 
 
 class ApplicationForm(FlaskForm):
-    """Public teacher application; the vacancy comes from the URL."""
+    """Public teacher application; the vacancy comes from the URL.
 
-    name = StringField("Full name", validators=[DataRequired(), Length(max=160)])
-    phone = StringField(
-        "WhatsApp phone number", validators=[DataRequired(), Length(max=40)]
+    Labels are Hindi first, English second: most teachers read Hindi more
+    confidently, and consent must be readable to mean anything. The consent
+    sentence itself is rendered in the template so the school name stays
+    dynamic; this label is the fallback text.
+    """
+
+    name = StringField(
+        "पूरा नाम · Full name",
+        validators=[DataRequired(REQUIRED), Length(max=160, message=TOO_LONG)],
+        render_kw={"autocomplete": "name"},
     )
-    email = EmailField(
-        "Email address (optional)",
-        validators=[Optional(), Email(), Length(max=255)],
+    phone = StringField(
+        "WhatsApp मोबाइल नंबर · WhatsApp mobile number",
+        validators=[DataRequired(REQUIRED), Length(max=40, message=TOO_LONG)],
+        render_kw={"autocomplete": "tel", "inputmode": "tel", "type": "tel"},
     )
     qualification = StringField(
-        "Teaching qualification", validators=[DataRequired(), Length(max=255)]
+        "शिक्षण योग्यता · Teaching qualification",
+        validators=[DataRequired(REQUIRED), Length(max=255, message=TOO_LONG)],
     )
     experience = StringField(
-        "Teaching experience", validators=[Optional(), Length(max=255)]
+        "शिक्षण अनुभव (वैकल्पिक) · Teaching experience (optional)",
+        validators=[Optional(), Length(max=255, message=TOO_LONG)],
+    )
+    email = EmailField(
+        "Email पता (वैकल्पिक) · Email address (optional)",
+        validators=[Optional(), Email(BAD_EMAIL), Length(max=255, message=TOO_LONG)],
+        render_kw={"autocomplete": "email", "inputmode": "email"},
     )
     message = TextAreaField(
-        "Message or demo availability", validators=[Optional(), Length(max=2000)]
+        "संदेश (वैकल्पिक) · Message (optional)",
+        validators=[Optional(), Length(max=2000, message=TOO_LONG)],
+        render_kw={"rows": "4"},
     )
     contact_consent = BooleanField(
-        "I agree that SD Public School may contact me about this application.",
-        validators=[InputRequired()],
+        # Short label for error summaries; the full consent sentence,
+        # with the dynamic school name, is rendered in the template.
+        "संपर्क की अनुमति · Contact permission",
+        validators=[
+            InputRequired(
+                "संपर्क की अनुमति के लिए यह बॉक्स चुनें। · "
+                "Please tick this box so the school may contact you."
+            )
+        ],
     )
     # Honeypot: people never see or complete this field; bots often do.
     website = StringField("Website", validators=[Optional(), Length(max=0)])
@@ -107,9 +140,15 @@ class CandidateForm(FlaskForm):
     vacancy = SelectField("Vacancy", validators=[Optional()])
     name = StringField("Teacher's full name", validators=[DataRequired(), Length(max=160)])
     phone = StringField(
-        "WhatsApp phone number", validators=[DataRequired(), Length(max=40)]
+        "WhatsApp phone number",
+        validators=[DataRequired(), Length(max=40)],
+        render_kw={"inputmode": "tel", "type": "tel", "autocomplete": "off"},
     )
-    email = EmailField("Email (optional)", validators=[Optional(), Email(), Length(max=255)])
+    email = EmailField(
+        "Email (optional)",
+        validators=[Optional(), Email(), Length(max=255)],
+        render_kw={"inputmode": "email", "autocomplete": "off"},
+    )
     qualification = StringField(
         "Qualification", validators=[Optional(), Length(max=255)]
     )
@@ -180,19 +219,24 @@ class SettingsForm(FlaskForm):
         "Location", validators=[DataRequired(), Length(max=255)]
     )
     whatsapp_number = StringField(
-        "School WhatsApp number", validators=[Optional(), Length(max=40)]
+        "School WhatsApp number",
+        validators=[Optional(), Length(max=40)],
+        render_kw={"inputmode": "tel", "type": "tel"},
     )
     contact_email = EmailField(
         "Public contact email (optional)",
         validators=[Optional(), Email(), Length(max=255)],
+        render_kw={"inputmode": "email", "autocomplete": "off"},
     )
     notification_email = EmailField(
         "Application alert email (private)",
         validators=[Optional(), Email(), Length(max=255)],
+        render_kw={"inputmode": "email", "autocomplete": "off"},
     )
     notification_whatsapp_number = StringField(
         "WhatsApp alert number (private)",
         validators=[Optional(), Length(max=40)],
+        render_kw={"inputmode": "tel", "type": "tel"},
     )
     about = TextAreaField(
         "Short introduction", validators=[Optional(), Length(max=2000)]

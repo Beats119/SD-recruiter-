@@ -49,9 +49,14 @@ def test_application_queues_school_email_and_whatsapp_atomically(client, vacancy
         select(models.Notification).order_by(models.Notification.channel)
     ).all()
     assert candidate is not None
-    assert len(notifications) == 2
+    # Two school alerts plus the applicant acknowledgement email.
+    assert len(notifications) == 3
 
-    email = next(item for item in notifications if item.channel == "email")
+    email = next(
+        item
+        for item in notifications
+        if item.channel == "email" and item.recipient == "recruitment@example.com"
+    )
     whatsapp = next(item for item in notifications if item.channel == "whatsapp")
     assert email.recipient == "recruitment@example.com"
     assert email.status == "pending"
@@ -70,7 +75,7 @@ def test_application_queues_school_email_and_whatsapp_atomically(client, vacancy
         candidate.reference,
         f"http://localhost/staff/candidates/{candidate.id}",
     ]
-    assert len({item.idempotency_key for item in notifications}) == 2
+    assert len({item.idempotency_key for item in notifications}) == 3
 
 
 def test_duplicate_application_does_not_queue_more_notifications(client, vacancy_factory):
@@ -85,7 +90,8 @@ def test_duplicate_application_does_not_queue_more_notifications(client, vacancy
     assert second.status_code == 302
     assert db.session.scalar(select(Candidate)) is not None
     notifications = db.session.scalars(select(models.Notification)).all()
-    assert len(notifications) == 2
+    # School email + WhatsApp alerts and one applicant acknowledgement.
+    assert len(notifications) == 3
 
 
 def test_application_saves_without_notification_recipients(client, vacancy_factory):
@@ -97,7 +103,12 @@ def test_application_saves_without_notification_recipients(client, vacancy_facto
 
     assert response.status_code == 302
     assert db.session.scalar(select(Candidate)) is not None
-    assert db.session.scalars(select(models.Notification)).all() == []
+    # No school alerts without recipients; the applicant acknowledgement
+    # still queues for the email the teacher provided.
+    notifications = db.session.scalars(select(models.Notification)).all()
+    assert len(notifications) == 1
+    assert notifications[0].recipient == "seema@example.com"
+    assert notifications[0].payload["kind"] == "application_ack"
 
 
 def test_alert_construction_failure_rolls_back_application_when_settings_are_missing(

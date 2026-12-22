@@ -1,22 +1,39 @@
 {% extends "staff/base.html" %}
-{% from "macros.html" import csrf_field, input with context %}
+{% from "macros.html" import csrf_field, input, icon, error_summary with context %}
 {% block title %}{{ 'Edit' if candidate else 'Add' }} teacher{% endblock %}
 {% block staff_content %}
-<div class="page-heading"><div><a class="back-link" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) if candidate else url_for('staff.candidates') }}">← Back</a><h1>{{ 'Edit teacher details' if candidate else 'Add a teacher' }}</h1><p>Create a private record after the teacher contacts the school or agrees to be contacted.</p></div></div>
-<form method="post" class="panel form-panel stack-form">
+<div class="page-heading">
+  <div>
+    <a class="back-link" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) if candidate else url_for('staff.candidates') }}">{{ icon("arrow-left") }}Teachers</a>
+    <h1>{{ 'Edit teacher details' if candidate else 'Add a teacher' }}</h1>
+    <p class="lead">For a teacher who contacted the school directly, or agreed to be contacted.</p>
+  </div>
+</div>
+<form method="post" class="panel stack-form" data-pending="Saving…">
   {{ csrf_field(form) }}
+  {{ error_summary(form, "Please check these fields") }}
   <div class="form-grid">
     {{ input(form.name) }}
-    {{ input(form.phone, "Include country code, for example 91 followed by the 10-digit Indian mobile number.") }}
+    {{ input(form.phone, "A 10-digit Indian mobile number is enough; 91 is added automatically.") }}
     {{ input(form.vacancy) }}
-    {{ input(form.email, "Optional. This version does not send email automatically.") }}
+    {{ input(form.email, "Optional. If given, the teacher can receive an application acknowledgement and demo invitation by email.") }}
     {{ input(form.qualification) }}
     {{ input(form.experience, "For example: 3 years, or Fresher") }}
-    {{ input(form.source, "This helps you learn which outreach channels bring teachers.") }}
+    {{ input(form.source, "Shows which outreach actually brings teachers.") }}
     {{ input(form.stage) }}
   </div>
-  <div class="form-field checkbox-field{% if form.contact_consent.errors %} has-error{% endif %}">{{ form.contact_consent() }} {{ form.contact_consent.label }}<p class="field-help">For an inbound WhatsApp message, record that the teacher expects recruitment contact. Do not add purchased or scraped contact lists.</p>{% for error in form.contact_consent.errors %}<p class="field-error">{{ error }}</p>{% endfor %}</div>
-  {{ input(form.notes, "Private only. Record useful conversation context; avoid sensitive or irrelevant personal opinions.") }}
-  <div class="form-actions"><button class="button button-primary" type="submit">{{ 'Save changes' if candidate else 'Add to hiring register' }}</button><a class="button button-secondary" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) if candidate else url_for('staff.candidates') }}">Cancel</a></div>
+  <div class="form-field checkbox-field{% if form.contact_consent.errors %} has-error{% endif %}">
+    <div class="checkbox-row">
+      {% if form.contact_consent.errors %}{{ form.contact_consent(aria_invalid="true") }}{% else %}{{ form.contact_consent() }}{% endif %}
+      {{ form.contact_consent.label }}
+    </div>
+    <p class="field-help">Record this only when the teacher expects recruitment contact — for example, they messaged the school first. Never add purchased or scraped contact lists.</p>
+    {% for error in form.contact_consent.errors %}<p class="field-error">{{ icon("alert") }}<span>{{ error }}</span></p>{% endfor %}
+  </div>
+  {{ input(form.notes, "Private. Factual context from your conversation — nothing you would not want read back.") }}
+  <div class="form-actions">
+    <button class="button button-primary" type="submit">{{ 'Save changes' if candidate else 'Add teacher' }}</button>
+    <a class="button button-secondary" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) if candidate else url_for('staff.candidates') }}">Cancel</a>
+  </div>
 </form>
 {% endblock %}

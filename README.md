@@ -9,7 +9,7 @@ The application is a modular Flask monolith with SQLAlchemy. SQLite is the local
 - English/Hindi public vacancy pages, direct application form, printable posters, QR codes, and ready-to-forward messages.
 - Database-backed applications with consent, normalized contact details, an `SDP-…` reference, confirmation page, and repeat-submission protection.
 - Private staff login and vacancy/candidate/demo/feedback/hiring workflows.
-- A transactional notification outbox for school email and/or official WhatsApp Cloud API alerts. Provider failure does not roll back or lose the application.
+- A transactional notification outbox for school email/WhatsApp alerts plus bilingual applicant emails (application acknowledgement and demo/interview invite, when the teacher gave an email). Provider failure does not roll back or lose the application.
 - Private recipient settings, candidate delivery history, a notification center, and manual retry of failed alerts.
 - Manual `wa.me` sharing/contact remains available as a fallback. Manual actions are **not** tracked delivery.
 - Database migrations, health check, SQLite backup command, Docker/Oracle VM deployment scaffolding, and automated tests.
@@ -63,9 +63,9 @@ For a live preview, the server binds to `0.0.0.0`; use the provided preview URL 
 1. **Add a vacancy:** Staff dashboard → Vacancies → Add vacancy. Enter subject, classes, positions, requirements, optional salary, description, and Open status.
 2. **Share it:** Copy the public link, print/share the poster and QR code, or use the prepared bilingual message. Circulate through relevant local groups, colleges, institutes, parents, and teacher contacts.
 3. **Teacher applies:** The teacher completes the direct form and gives contact consent. The application is saved and a reference/confirmation is shown. Repeating the same normalized application returns the existing reference rather than creating another record.
-4. **School receives alerts:** If configured, queued email/WhatsApp alerts are dispatched by the worker. Otherwise, staff use the notification history and manual WhatsApp contact as fallback.
+4. **School and teacher are emailed:** The school alert and the teacher's bilingual acknowledgement (with reference number) queue in the same transaction and are dispatched by the worker when SMTP is configured; unconfigured rows stay visibly pending. Manual WhatsApp contact remains the fallback.
 5. **Review and shortlist:** Check the private candidate register, update hiring stages, and add factual private notes.
-6. **Arrange and record a demo:** Schedule in school time; save feedback and outcome afterward. Scheduling alone does not notify the teacher.
+6. **Arrange and record a demo:** Schedule in school time; a bilingual demo/interview invite email queues for the teacher (an updated invite on reschedule). Save feedback and outcome afterward.
 7. **Close the position:** Mark the vacancy Filled or Closed when appropriate. Closed vacancies reject new submissions.
 
 See [`docs/SCHOOL_OWNER_GUIDE.md`](docs/SCHOOL_OWNER_GUIDE.md) for the non-technical checklist.
@@ -223,7 +223,7 @@ Tests cover public/private visibility, authentication and CSRF, vacancy/applicat
 ## Deliberate later work
 
 1. Provider delivery/read webhooks if genuinely required, with authenticity verification and reconciliation.
-2. Candidate acknowledgement/reminder templates and additional staff roles/audit events.
+2. Candidate reminder templates and additional staff roles/audit events.
 3. CV uploads in private object storage with malware/file checks, restricted downloads, retention, and backups.
 4. Multi-dispatcher outbox claim locking and reporting/analytics if scale requires them.
 
