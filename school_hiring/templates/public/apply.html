@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import csrf_field, input, whatsapp_link, icon, error_summary with context %}
+{% from "macros.html" import csrf_field, input, whatsapp_link, icon, error_summary, monogram with context %}
 {% block title %}Apply — {{ vacancy.subject }} Teacher{% endblock %}
 {% block content %}
 <section class="section">
@@ -47,7 +47,7 @@
 
       <aside class="stack-sections">
         <section class="panel vacancy-summary">
-          <h2>{{ vacancy.subject }} Teacher</h2>
+          <div class="title-with-badge">{{ monogram(vacancy.subject) }}<h2>{{ vacancy.subject }} Teacher</h2></div>
           <dl class="detail-list">
             <div><dt><span lang="hi">कक्षाएँ</span> · Classes</dt><dd>{{ vacancy.classes }}</dd></div>
             <div><dt><span lang="hi">पद</span> · Positions</dt><dd>{{ vacancy.positions }}</dd></div>

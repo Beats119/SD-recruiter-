@@ -1,11 +1,11 @@
 {% extends "staff/base.html" %}
-{% from "macros.html" import csrf_field, input, stage_badge, whatsapp_link, icon, error_summary with context %}
+{% from "macros.html" import csrf_field, input, stage_badge, whatsapp_link, icon, error_summary, avatar with context %}
 {% block title %}{{ candidate.name }}{% endblock %}
 {% block staff_content %}
 <div class="page-heading">
   <div>
     <a class="back-link" href="{{ url_for('staff.candidates') }}">{{ icon("arrow-left") }}Teacher register</a>
-    <div class="title-with-badge"><h1>{{ candidate.name }}</h1>{{ stage_badge(candidate.stage) }}</div>
+    <div class="title-with-badge">{{ avatar(candidate.name, large=true) }}<h1>{{ candidate.name }}</h1>{{ stage_badge(candidate.stage) }}</div>
     <p class="lead">{{ candidate.vacancy.subject ~ ' · ' ~ candidate.vacancy.classes if candidate.vacancy else 'General application' }} · Reference <strong>{{ candidate.reference }}</strong></p>
   </div>
   <a class="button button-secondary" href="{{ url_for('staff.candidate_edit', candidate_id=candidate.id) }}">Edit details</a>

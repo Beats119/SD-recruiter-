@@ -1,11 +1,11 @@
 {% extends "staff/base.html" %}
-{% from "macros.html" import stage_badge, vacancy_badge, icon with context %}
+{% from "macros.html" import stage_badge, vacancy_badge, icon, monogram, avatar with context %}
 {% block title %}{{ vacancy.subject }} vacancy{% endblock %}
 {% block staff_content %}
 <div class="page-heading">
   <div>
     <a class="back-link" href="{{ url_for('staff.vacancies') }}">{{ icon("arrow-left") }}Vacancies</a>
-    <div class="title-with-badge"><h1>{{ vacancy.subject }} Teacher</h1>{{ vacancy_badge(vacancy.status) }}</div>
+    <div class="title-with-badge">{{ monogram(vacancy.subject) }}<h1>{{ vacancy.subject }} Teacher</h1>{{ vacancy_badge(vacancy.status) }}</div>
     <p class="lead">{{ vacancy.classes }} · {{ vacancy.positions }} position{% if vacancy.positions != 1 %}s{% endif %}</p>
   </div>
   <div class="button-row">
@@ -37,7 +37,7 @@
         <tbody>
         {% for candidate in candidates %}
           <tr>
-            <td class="cell-main"><a class="table-primary" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) }}">{{ candidate.name }}</a></td>
+            <td class="cell-main"><span class="cand-cell">{{ avatar(candidate.name) }}<a class="table-primary" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) }}">{{ candidate.name }}</a></span></td>
             <td data-label="Phone" class="num">{{ candidate.phone|phone_display }}</td>
             <td data-label="Stage">{{ stage_badge(candidate.stage) }}</td>
             <td class="table-actions"><a href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) }}">Open {{ icon("arrow-right") }}</a></td>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "macros.html" import whatsapp_link, vacancy_badge, icon with context %}
+{% from "macros.html" import whatsapp_link, vacancy_badge, icon, monogram with context %}
 {% block title %}{{ vacancy.subject }} teacher vacancy{% endblock %}
 {% block body_class %}has-mobile-bar{% endblock %}
 
@@ -9,7 +9,7 @@
     <a class="back-link" href="{{ url_for('public.index') }}#vacancies">{{ icon("arrow-left") }}<span lang="hi">सभी रिक्तियाँ</span> · All vacancies</a>
     <div class="page-heading">
       <div>
-        <h1>{{ vacancy.subject }} Teacher</h1>
+        <div class="title-with-badge">{{ monogram(vacancy.subject) }}<h1>{{ vacancy.subject }} Teacher</h1></div>
         <p class="hindi-lead" lang="hi">{{ vacancy.subject }} शिक्षक · {{ vacancy.classes }} · {{ settings.location }}</p>
       </div>
       {{ vacancy_badge(vacancy.status) }}

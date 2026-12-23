@@ -1,5 +1,5 @@
 {% extends "staff/base.html" %}
-{% from "macros.html" import icon with context %}
+{% from "macros.html" import icon, avatar with context %}
 {% block title %}Notification center{% endblock %}
 {% block staff_content %}
 <div class="page-heading">
@@ -28,8 +28,8 @@
     {% for notification in notifications %}
       <tr>
         <td class="cell-main">
-          <a class="table-primary" href="{{ url_for('staff.candidate_detail', candidate_id=notification.candidate_id) }}">{{ notification.candidate.name }}</a>
-          <small>{{ notification.candidate.reference }} · {{ notification.created_at|school_datetime }}</small>
+          <span class="cand-cell">{{ avatar(notification.candidate.name) }}<span><a class="table-primary" href="{{ url_for('staff.candidate_detail', candidate_id=notification.candidate_id) }}">{{ notification.candidate.name }}</a>
+          <small>{{ notification.candidate.reference }} · {{ notification.created_at|school_datetime }}</small></span></span>
         </td>
         <td data-label="Message">{{ kind_labels.get(notification_kind(notification), notification_kind(notification)) }}<small>{{ notification.channel|upper }}</small></td>
         <td data-label="Sent to">{{ notification.recipient }}</td>

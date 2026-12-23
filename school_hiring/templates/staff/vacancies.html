@@ -1,5 +1,5 @@
 {% extends "staff/base.html" %}
-{% from "macros.html" import vacancy_badge, icon with context %}
+{% from "macros.html" import vacancy_badge, icon, monogram with context %}
 {% block title %}Vacancies{% endblock %}
 {% block staff_content %}
 <div class="page-heading">
@@ -27,7 +27,7 @@
     <tbody>
     {% for vacancy in vacancies %}
       <tr>
-        <td class="cell-main"><a class="table-primary" href="{{ url_for('staff.vacancy_detail', vacancy_id=vacancy.id) }}">{{ vacancy.subject }} Teacher</a>{% if vacancy.qualification %}<small>{{ vacancy.qualification }}</small>{% endif %}</td>
+        <td class="cell-main"><span class="cand-cell">{{ monogram(vacancy.subject) }}<span><a class="table-primary" href="{{ url_for('staff.vacancy_detail', vacancy_id=vacancy.id) }}">{{ vacancy.subject }} Teacher</a>{% if vacancy.qualification %}<small>{{ vacancy.qualification }}</small>{% endif %}</span></span></td>
         <td data-label="Classes">{{ vacancy.classes }}</td>
         <td data-label="Positions" class="num">{{ vacancy.positions }}</td>
         <td data-label="Teachers" class="num">{{ vacancy.candidates|length }}</td>

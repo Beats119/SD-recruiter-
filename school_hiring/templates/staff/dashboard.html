@@ -1,11 +1,11 @@
 {% extends "staff/base.html" %}
-{% from "macros.html" import stage_badge, icon with context %}
+{% from "macros.html" import stage_badge, icon, avatar with context %}
 {% block title %}Hiring overview{% endblock %}
 {% block staff_content %}
 <div class="page-heading">
   <div>
     <h1>Good to see you, {{ current_user.name.split()[0] }}</h1>
-    <p class="lead">{% if new_candidates %}{{ new_candidates }} new application{% if new_candidates != 1 %}s{% endif %} waiting for your review.{% else %}No new applications waiting. Teacher hiring at {{ school_settings.school_name }} is up to date.{% endif %}</p>
+    <p class="lead">{% if new_candidates %}<strong>{{ new_candidates }} new application{% if new_candidates != 1 %}s{% endif %}</strong> waiting for your review.{% else %}No new applications waiting. Teacher hiring at {{ school_settings.school_name }} is up to date.{% endif %}</p>
   </div>
   <div class="button-row">
     <a class="button button-secondary" href="{{ url_for('staff.vacancy_new') }}">{{ icon("plus") }}Add vacancy</a>
@@ -14,7 +14,7 @@
 </div>
 
 {% if not school_settings.whatsapp_number %}
-<div class="notice notice-warning">{{ icon("alert") }}<span><strong>No school WhatsApp number yet.</strong> Teachers can still apply through the form, but the “Ask on WhatsApp” buttons stay hidden until you add the number. <a href="{{ url_for('staff.settings') }}">Add it in Settings</a></span></div>
+<div class="notice notice-warning mb-4">{{ icon("alert") }}<span><strong>No school WhatsApp number yet.</strong> Teachers can still apply through the form, but the “Ask on WhatsApp” buttons stay hidden until you add the number. <a href="{{ url_for('staff.settings') }}">Add it in Settings</a></span></div>
 {% endif %}
 
 <div class="metric-grid">
@@ -37,12 +37,18 @@
 
 <section class="panel">
   <div class="section-heading compact">
-    <div><h2>Hiring pipeline</h2><p>Tap a stage to see those teachers.</p></div>
+    <div><h2>Hiring pipeline</h2><p>Every applicant, stage and next step — tap a stage to see those teachers.</p></div>
   </div>
+  {% set max_stage = stage_counts.values()|max if stage_counts else 0 %}
   <div class="pipeline">
     {% for stage, label in stages.items() %}
-      <a href="{{ url_for('staff.candidates', stage=stage) }}" class="pipeline-step stage-border-{{ stage }}">
-        <strong>{{ stage_counts.get(stage, 0) }}</strong><span>{{ label }}</span>
+      {% set count = stage_counts.get(stage, 0) %}
+      {% set pct = ((count * 100 / max_stage)|round(0, 'floor')|int) if max_stage else 0 %}
+      {% set bucket = ((pct + 2) // 5 * 5) if count else 0 %}
+      <a href="{{ url_for('staff.candidates', stage=stage) }}" class="pipeline-step">
+        <span>{{ label }}</span>
+        <span class="bar" aria-hidden="true"><i class="w{{ bucket }}"></i></span>
+        <strong>{{ count }}</strong>
       </a>
     {% endfor %}
   </div>
@@ -58,8 +64,8 @@
       <div class="stack-list">
         {% for candidate in recent_candidates %}
           <a class="list-row" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) }}">
-            <span class="avatar" aria-hidden="true">{{ candidate.name[0]|upper }}</span>
-            <span class="list-main"><strong>{{ candidate.name }}</strong><small>{{ candidate.vacancy.subject if candidate.vacancy else 'General application' }} · {{ candidate.phone|phone_display }}</small></span>
+            {{ avatar(candidate.name) }}
+            <span class="list-main"><strong>{{ candidate.name }}</strong><small>{{ candidate.vacancy.subject if candidate.vacancy else 'General application' }} · {{ candidate.reference }} · {{ candidate.phone|phone_display }}</small></span>
             {{ stage_badge(candidate.stage) }}
           </a>
         {% endfor %}
@@ -71,14 +77,15 @@
 
   <section class="panel">
     <div class="section-heading compact">
-      <div><h2>Upcoming demos</h2><p>School time ({{ config.SCHOOL_TIMEZONE }}).</p></div>
+      <div><h2>Upcoming demos</h2><p>In person at the school, unless noted. School time ({{ config.SCHOOL_TIMEZONE }}).</p></div>
     </div>
     {% if upcoming_demos %}
       <div class="stack-list">
         {% for demo in upcoming_demos %}
-          <a class="list-row" href="{{ url_for('staff.candidate_detail', candidate_id=demo.candidate_id) }}#demo-{{ demo.id }}">
-            <span class="date-tile">{{ demo.scheduled_for|school_datetime }}</span>
-            <span class="list-main"><strong>{{ demo.candidate.name }}</strong><small>{{ demo_mode_labels.get(demo.mode, demo.mode) }}{% if demo.details %} · {{ demo.details }}{% endif %}</small></span>
+          <a class="list-row demo-row" href="{{ url_for('staff.candidate_detail', candidate_id=demo.candidate_id) }}#demo-{{ demo.id }}">
+            {{ avatar(demo.candidate.name) }}
+            <span class="list-main"><strong>{{ demo.candidate.name }}</strong><small>{{ demo.candidate.vacancy.subject if demo.candidate.vacancy else 'General' }} · {{ demo_mode_labels.get(demo.mode, demo.mode) }}{% if demo.details %} · {{ demo.details }}{% endif %}</small></span>
+            <span class="demo-when">{{ demo.scheduled_for|school_datetime }}</span>
           </a>
         {% endfor %}
       </div>

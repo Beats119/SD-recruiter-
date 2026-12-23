@@ -59,6 +59,18 @@
   <span class="badge vacancy-{{ status }}">{{ vacancy_status_labels.get(status, status|title) }}</span>
 {% endmacro %}
 
+{# Real people get initials, never a stock photo. #}
+{% macro avatar(name, large=false) %}
+  {% set parts = name.split() %}
+  <span class="avatar{% if large %} avatar-lg{% endif %}" aria-hidden="true">{{ (parts[0][0] ~ (parts[-1][0] if parts|length > 1 else ''))|upper }}</span>
+{% endmacro %}
+
+{# Subject monogram: a symbol teachers recognise, else the first letter. #}
+{% macro monogram(subject) %}
+  {% set symbols = {'mathematics': '∑', 'maths': '∑', 'english': 'Aa', 'science': '⚛', 'physics': '⚛', 'chemistry': '⚗', 'biology': '❦', 'hindi': 'अ', 'sanskrit': 'ॐ', 'computer': '</>', 'social science': '◎', 'history': '◎', 'geography': '◎'} %}
+  <span class="monogram" aria-hidden="true">{{ symbols.get(subject|lower, subject[0]|upper) }}</span>
+{% endmacro %}
+
 {# WhatsApp is an alternative, never a dead end: with no school number set
    the button simply does not appear, and the form remains the way in.
    Internal setup state is never shown to teachers. #}

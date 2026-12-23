@@ -1,5 +1,5 @@
 {% extends "staff/base.html" %}
-{% from "macros.html" import stage_badge, icon with context %}
+{% from "macros.html" import stage_badge, icon, avatar with context %}
 {% block title %}Teacher register{% endblock %}
 {% block staff_content %}
 <div class="page-heading">
@@ -38,7 +38,7 @@
     <tbody>
     {% for candidate in candidates %}
       <tr>
-        <td class="cell-main"><a class="table-primary" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) }}">{{ candidate.name }}</a><small class="num">{{ candidate.phone|phone_display }}</small></td>
+        <td class="cell-main"><span class="cand-cell">{{ avatar(candidate.name) }}<span><a class="table-primary" href="{{ url_for('staff.candidate_detail', candidate_id=candidate.id) }}">{{ candidate.name }}</a><small class="num">{{ candidate.reference }} · {{ candidate.phone|phone_display }}</small></span></span></td>
         <td data-label="Vacancy">{{ candidate.vacancy.subject if candidate.vacancy else 'General' }}</td>
         <td data-label="Source">{{ sources.get(candidate.source, candidate.source) }}</td>
         <td data-label="Stage">{{ stage_badge(candidate.stage) }}</td>

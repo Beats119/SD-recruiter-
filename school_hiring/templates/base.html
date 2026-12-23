@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Teacher vacancies at {{ school_settings.school_name }}, {{ school_settings.location }}. शिक्षक रिक्तियाँ — ऑनलाइन आवेदन करें।">
-  <meta name="theme-color" content="#0b2a21">
+  <meta name="theme-color" content="#ffffff">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{% block og_title %}Teacher vacancies · {{ school_settings.school_name }}{% endblock %}">
   <meta property="og:description" content="Open teaching positions at {{ school_settings.school_name }}, {{ school_settings.location }}. Apply online or ask on WhatsApp.">
   <title>{% block title %}Teacher vacancies{% endblock %} · {{ school_settings.school_name }}</title>
   <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/manrope-var.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <script defer src="{{ url_for('static', filename='js/app.js') }}"></script>
 </head>
@@ -39,12 +40,17 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.5v5c0 4.8 3 8.4 7 10 4-1.6 7-5.2 7-10v-5L12 3Z"/><path d="m9 11.5 2.2 2.2L15.5 9"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
   </svg>
 
   <a class="skip-link" href="#main-content">Skip to main content</a>
+  {% block chrome %}
   <header class="site-header no-print">
     <div class="container header-inner">
-      <a class="brand" href="{{ url_for('staff.dashboard') if current_user.is_authenticated and request.path.startswith('/staff') else url_for('public.index') }}">
+      <a class="brand" href="{{ url_for('public.index') }}">
         <span class="brand-mark" aria-hidden="true">SD</span>
         <span class="brand-text">
           <strong>{{ school_settings.school_name }}</strong>
@@ -53,44 +59,60 @@
       </a>
       {% block navigation %}
       <nav class="main-nav" aria-label="Main">
-        <a href="{{ url_for('public.index') }}#vacancies">Vacancies · <span lang="hi">रिक्तियाँ</span></a>
+        <a href="{{ url_for('public.index') }}#vacancies">Open positions</a>
+        <a href="{{ url_for('public.index') }}#process">How it works</a>
         <a href="{{ url_for('public.privacy') }}"{% if request.path == url_for('public.privacy') %} aria-current="page"{% endif %}>Privacy</a>
         {% if current_user.is_authenticated %}
           <a href="{{ url_for('staff.dashboard') }}">Dashboard</a>
         {% else %}
           <a href="{{ url_for('auth.login') }}"{% if request.path == url_for('auth.login') %} aria-current="page"{% endif %}>Staff sign in</a>
         {% endif %}
+        <a class="button button-primary header-cta" href="{{ url_for('public.index') }}#vacancies"><span lang="hi">रिक्तियाँ देखें</span><span class="cta-en"> · View openings</span></a>
       </nav>
       {% endblock %}
     </div>
   </header>
-
-  {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-      <div class="container flash-stack">
-        {% for category, message in messages %}
-          <div class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">
-            <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-{{ 'alert' if category == 'error' else ('check' if category == 'success' else 'info') }}"></use></svg>
-            <span>{{ message }}</span>
-          </div>
-        {% endfor %}
-      </div>
-    {% endif %}
-  {% endwith %}
+  {% endblock %}
 
   <main id="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">
+              <svg class="icon" aria-hidden="true" focusable="false"><use href="#i-{{ 'alert' if category == 'error' else ('check' if category == 'success' else 'info') }}"></use></svg>
+              <span>{{ message }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
     {% block content %}{% endblock %}
   </main>
 
   <footer class="site-footer no-print">
     <div class="container footer-inner">
-      <span class="footer-school">{{ school_settings.school_name }}</span>
-      <span>{{ school_settings.location }}</span>
-      {% if school_settings.whatsapp_number %}
-        <a href="https://wa.me/{{ school_settings.whatsapp_number }}" target="_blank" rel="noopener noreferrer">WhatsApp the school<span class="sr-only"> (opens in a new tab)</span></a>
-      {% endif %}
-      <a href="{{ url_for('public.privacy') }}">Privacy &amp; your data</a>
-      <span>© {{ current_year }}</span>
+      <div class="footer-col">
+        <span class="footer-brand">{{ school_settings.school_name }}</span>
+        <span>{{ school_settings.location }}</span>
+      </div>
+      <div class="footer-col">
+        <span>Teacher recruitment · <span lang="hi">शिक्षक भर्ती</span></span>
+        <a href="{{ url_for('public.index') }}#vacancies">Open positions · <span lang="hi">रिक्तियाँ</span></a>
+        <a href="{{ url_for('public.index') }}#process">How hiring works</a>
+      </div>
+      <div class="footer-col">
+        {% if school_settings.whatsapp_number %}
+          <a href="https://wa.me/{{ school_settings.whatsapp_number }}" target="_blank" rel="noopener noreferrer">WhatsApp the school<span class="sr-only"> (opens in a new tab)</span></a>
+        {% endif %}
+        <a href="{{ url_for('public.privacy') }}">Privacy &amp; your data</a>
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('staff.dashboard') }}">Staff dashboard</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}">Staff sign in</a>
+        {% endif %}
+      </div>
+      <p class="footer-note">Photos on this site are illustrative. · <span lang="hi">इस साइट पर लगी तस्वीरें केवल उदाहरण के लिए हैं।</span> © {{ current_year }} {{ school_settings.school_name }}</p>
     </div>
   </footer>
   <p class="sr-only" role="status" data-copy-status></p>

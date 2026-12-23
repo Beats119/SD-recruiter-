@@ -2,21 +2,32 @@
 {% from "macros.html" import csrf_field, input, icon, error_summary with context %}
 {% block title %}Staff sign in{% endblock %}
 {% block content %}
-<section class="section login-section">
-  <div class="login-card">
-    <span class="brand-mark" aria-hidden="true">SD</span>
-    <div>
-      <h1>Staff sign in</h1>
-      <p class="small-print"><span lang="hi">केवल विद्यालय स्टाफ के लिए।</span> For {{ school_settings.school_name }} staff only.</p>
+<section class="login-section">
+  <div class="container">
+    <div class="login-card">
+      <div class="login-photo">
+        <img src="{{ url_for('static', filename='img/teacher-board.webp') }}" alt="A teacher explaining a lesson at the classroom board" width="900" height="1600" loading="lazy" decoding="async">
+        <span class="chip">
+          <span class="check" aria-hidden="true">✓</span>
+          <span>Private hiring register<small>Staff only · teacher details stay private</small></span>
+        </span>
+      </div>
+      <div class="login-form-side">
+        <div>
+          <span class="brand-mark" aria-hidden="true">SD</span>
+          <h1 class="mt-4">Staff sign in</h1>
+          <p class="lead"><span lang="hi">केवल विद्यालय स्टाफ के लिए।</span> For {{ school_settings.school_name }} staff only.</p>
+        </div>
+        <form method="post" class="stack-form" data-pending="Signing in…">
+          {{ csrf_field(form) }}
+          {{ error_summary(form, "Please check these fields") }}
+          {{ input(form.email) }}
+          {{ input(form.password) }}
+          <button class="button button-primary button-large button-full" type="submit">Sign in {{ icon("arrow-right") }}</button>
+        </form>
+        <p class="small-print">Teacher information here is private. Do not share your password, and sign out on shared devices.</p>
+      </div>
     </div>
-    <form method="post" class="stack-form" data-pending="Signing in…">
-      {{ csrf_field(form) }}
-      {{ error_summary(form, "Please check these fields") }}
-      {{ input(form.email) }}
-      {{ input(form.password) }}
-      <button class="button button-primary button-large button-full" type="submit">Sign in {{ icon("arrow-right") }}</button>
-    </form>
-    <p class="small-print">Teacher information here is private. Do not share your password, and sign out on shared devices.</p>
   </div>
 </section>
 {% endblock %}
